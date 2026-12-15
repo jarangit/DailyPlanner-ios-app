@@ -17,6 +17,10 @@ struct ContentView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 
+                Image(systemName: "sun.max.fill")
+                    .font(.largeTitle)
+                    .foregroundStyle(.orange)
+                
                 Text("Good morning.")
                     .font(.largeTitle)
                     .fontWeight(.bold)
@@ -32,7 +36,7 @@ struct ContentView: View {
                     .font(.caption)
                     .fontWeight(.semibold)
                 
-                Text("Team meeting")
+                Text("Team meetings")
                     .font(.title2)
                     .fontWeight(.semibold)
                 
@@ -42,6 +46,23 @@ struct ContentView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
             .background(Color.orange.opacity(0.15))
+            .clipShape(RoundedRectangle(cornerRadius: 20))
+            
+            VStack(alignment: .leading, spacing: 8){
+                Text("FREE TIME")
+                    .font(.caption)
+                    .fontWeight(.semibold)
+                
+                Text("2 hours available")
+                    .font(.title2)
+                    .fontWeight(.semibold)
+                
+                Text("07:00 - 09:00")
+                    .font(.subheadline)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(20)
+            .background(Color.green.opacity(0.15))
             .clipShape(RoundedRectangle(cornerRadius: 20))
             
             Spacer()
