@@ -32,94 +32,48 @@ struct ContentView: View {
         }
     }
     
-    var totalMinutes: Int {
-        activities
-            .filter { $0.isValid }
-            .reduce(0) {
-                $0 + $1.durationMinutes
-            }
-    }
+    //    var totalMinutes: Int {
+    //        activities
+    //            .filter { $0.isValid }
+    //            .reduce(0) {
+    //                $0 + $1.durationMinutes
+    //            }
+    //    }
     
-    var greeting: String {
-        let hour = Calendar.current.component(
-            .hour,
-            from: now
-        )
-        
-        switch hour {
-        case 0..<12:
-            return "Good morning."
-        case 12..<18:
-            return "Good afternoon."
-        default:
-            return "Good evening."
-        }
-    }
+    //    var greeting: String {
+    //        let hour = Calendar.current.component(
+    //            .hour,
+    //            from: now
+    //        )
+    //
+    //        switch hour {
+    //        case 0..<12:
+    //            return "Good morning."
+    //        case 12..<18:
+    //            return "Good afternoon."
+    //        default:
+    //            return "Good evening."
+    //        }
+    //    }
     
     var body: some View {
         ScrollView{
             VStack (alignment: .leading, spacing: 24){
                 
-                //            getting
-                VStack (alignment: .leading, spacing: 8){
-                    Text(
-                        now,
-                        format: .dateTime
-                            .weekday(.wide)
-                            .month(.wide)
-                            .day()
-                    )
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    
-                    Image(systemName: "sun.max.fill")
-                        .font(.largeTitle)
-                        .foregroundStyle(.orange)
-                    
-                    Text(greeting)
-                        .font(.largeTitle)
-                        .fontWeight(.bold)
-                    
-                    Text("Here's what your day looks like.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
+                TodayHeader(
+                    date: now,
+                    onAdd: {
+                        print("กดปุ่มเพิ่มกิจกรรม")
+                    }
+                )
+                
                 
                 //        card
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("UP NEXT")
-                        .font(.caption)
-                        .fontWeight(.semibold)
-                    
-                    if let activity = nextActivity {
-                        Text(activity.title)
-                            .font(.title2)
-                            .fontWeight(.semibold)
-                        
-                        Text(
-                            activity.startTime,
-                            format: .dateTime.hour().minute()
-                        )
-                        
-                        Text(
-                            "\(activity.durationMinutes) minutes"
-                        )
-                        .font(.subheadline)
-                    } else {
-                        Text("No upcoming activities")
-                            .font(.title2)
-                            .fontWeight(.semibold)
-                        
-                        Text("You're free for now.")
-                            .font(.subheadline)
-                    }
-                    
-                    
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(20)
-                .background(Color.orange.opacity(0.15))
-                .clipShape(RoundedRectangle(cornerRadius: 20))
+                UpNextCard(
+                    activity: nextActivity,
+                    now: now
+                )
+                
                 
                 //            activity sumary
                 
