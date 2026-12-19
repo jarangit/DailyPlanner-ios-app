@@ -6,25 +6,26 @@ struct ActivityRow: View {
     let activity: Activity
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: AppSpacing.md) {
 
             Image(systemName: activity.category.iconName)
-                .font(.system(size: 18))
-                .foregroundStyle(.orange)
+                .font(AppTypography.sectionTitle)
+                .foregroundStyle(AppColors.accent)
                 .frame(width: 44, height: 44)
-                .background(Color.orange.opacity(0.12))
+                .background(AppColors.accentSurface)
                 .clipShape(
-                    RoundedRectangle(cornerRadius: 12)
+                    RoundedRectangle(cornerRadius: AppRadius.md)
                 )
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: AppSpacing.xs) {
 
                 Text(activity.title)
-                    .font(.headline)
+                    .font(AppTypography.sectionTitle)
+                    .foregroundStyle(AppColors.textPrimary)
 
                 Text(activity.category.displayName)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(AppTypography.caption)
+                    .foregroundStyle(AppColors.textSecondary)
 //
 //                if let note = activity.note {
 //                    Text(note)
@@ -35,20 +36,21 @@ struct ActivityRow: View {
 
             Spacer()
 
-            VStack(alignment: .trailing, spacing: 4) {
+            VStack(alignment: .trailing, spacing: AppSpacing.xs) {
 
                 Text(
                     activity.startTime,
                     format: .dateTime.hour().minute()
                 )
-                .font(.subheadline)
+                .font(AppTypography.secondary)
+                .foregroundStyle(AppColors.textPrimary)
 
                 Text("\(activity.durationMinutes) min")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(AppTypography.caption)
+                    .foregroundStyle(AppColors.textSecondary)
             }
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, AppSpacing.sm)
     }
 }
 

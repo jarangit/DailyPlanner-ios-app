@@ -26,15 +26,16 @@ struct FreeTimeRow: View {
     }
     
     var body: some View {
-        HStack(alignment: .top, spacing: AppSpacing.lg) {
+        HStack(alignment: .top, spacing: AppSpacing.md) {
             
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: AppSpacing.xs) {
                 Text(
                     start,
                     format: .dateTime.hour().minute()
                 )
-                .font(AppTypography.sectionTitle)
-                .foregroundStyle(AppColors.textSecondary)
+                .font(AppTypography.secondary)
+                .fontWeight(.medium)
+                .foregroundStyle(AppColors.textPrimary)
                 
                 Text(
                     end,
@@ -43,15 +44,14 @@ struct FreeTimeRow: View {
                 .font(AppTypography.caption)
                 .foregroundStyle(AppColors.textSecondary)
             }
-            .frame(
-                alignment: .leading)
+           
             
-            HStack(spacing: 12) {
-                
-                VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: AppSpacing.xs ){
+
+                VStack(alignment: .leading, spacing: AppSpacing.xs) {
                     Text("Free time")
                         .font(AppTypography.sectionTitle)
-                        .fontWeight(.medium)
+                        .foregroundStyle(AppColors.textPrimary)
                     
                     Text(durationText)
                         .font(AppTypography.caption)
@@ -62,14 +62,18 @@ struct FreeTimeRow: View {
                 
            
             }
-            .padding(AppSpacing.lg)
-            .clipShape(
-                RoundedRectangle(cornerRadius: 16)
+            .frame(
+                maxWidth: .infinity,
+                alignment: .leading
             )
-            .padding(.leading, 12)
+            .padding(AppSpacing.cardPadding)
+            .clipShape(
+                RoundedRectangle(cornerRadius: AppRadius.card)
+            )
+            .padding(.leading, AppSpacing.md)
             .overlay(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 2)
-                    .fill(Color.teal.opacity(0.5))
+                RoundedRectangle(cornerRadius: AppRadius.timelineIndicator)
+                    .fill(AppColors.freeTimeSurface)
                     .frame(width: 3)
             }
         }

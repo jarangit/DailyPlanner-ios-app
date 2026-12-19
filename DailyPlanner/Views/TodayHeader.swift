@@ -19,8 +19,8 @@ struct TodayHeader: View {
     }
     
     var body: some View {
-        HStack(alignment: .center, spacing: 16){
-            VStack(alignment: .leading, spacing: 6) {
+        HStack(alignment: .center, spacing: AppSpacing.lg){
+            VStack(alignment: .leading, spacing: AppSpacing.compactContentSpacing) {
                 
                 Text(
                     date,
@@ -29,12 +29,11 @@ struct TodayHeader: View {
                         .month(.wide)
                         .day()
                 )
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .font(AppTypography.secondary)
+                .foregroundStyle(AppColors.textSecondary)
                 
                 Text(greeting)
-                    .font(.largeTitle)
-                    .fontWeight(.bold)
+                    .font(AppTypography.screenTitle)
                     .fixedSize(
                         horizontal: false,
                         vertical: true
@@ -46,14 +45,14 @@ struct TodayHeader: View {
             Button(action: onAdd) {
                 ZStack {
                     Circle()
-                        .fill(Color.orange.opacity(0.15))
+                        .fill(AppColors.accentSurface)
                     
                     Image(systemName: "plus")
-                        .font(.title2)
+                        .font(AppTypography.sectionTitle)
                         .fontWeight(.medium)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(AppColors.accentContent)
                 }
-                .frame(width: 48, height: 48)
+                .frame(width: AppSpacing.xxxl, height: AppSpacing.xxxl)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Add activity")
@@ -64,5 +63,5 @@ struct TodayHeader: View {
 
 #Preview {
     TodayHeader(date: Date(), onAdd: {})
-        .padding(24)
+        .padding(AppSpacing.xl)
 }

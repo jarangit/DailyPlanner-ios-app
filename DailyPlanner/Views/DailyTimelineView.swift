@@ -6,23 +6,22 @@ struct DailyTimelineView: View {
     let items: [TimelineItem]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: AppSpacing.timelineContentSpacing) {
 
             Text("Your timeline")
-                .font(.title2)
-                .fontWeight(.semibold)
+                .font(AppTypography.sectionTitle)
 
             if items.isEmpty {
 
                 Text("Nothing scheduled today.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .font(AppTypography.secondary)
+                    .foregroundStyle(AppColors.textSecondary)
 
             } else {
 
                 LazyVStack(
                     alignment: .leading,
-                    spacing: 12
+                    spacing: AppSpacing.md
                 ) {
                     ForEach(items) { item in
 

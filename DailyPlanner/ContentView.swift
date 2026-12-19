@@ -61,9 +61,9 @@ struct ContentView: View {
 
   var body: some View {
     ZStack {
-      Color.orange.opacity(0.025).ignoresSafeArea()
+      AppColors.canvas.ignoresSafeArea()
       ScrollView {
-        VStack(alignment: .leading, spacing: 24) {
+        VStack(alignment: .leading, spacing: AppSpacing.sectionSpacing) {
 
           TodayHeader(
             date: now,
@@ -84,7 +84,7 @@ struct ContentView: View {
           )
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
+        .padding(AppSpacing.screenPadding)
 
       }
     }

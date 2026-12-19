@@ -7,8 +7,8 @@ struct PrimaryButtonStyle: ButtonStyle{
         configuration:Configuration
     ) -> some View {
         configuration.label
-            .font(.headline)
-            .foregroundStyle(Color.black)
+            .font(AppTypography.sectionTitle)
+            .foregroundStyle(AppColors.accentContent)
             .padding(.horizontal, AppSpacing.lg)
             .padding(.vertical, AppSpacing.md)
             .frame(

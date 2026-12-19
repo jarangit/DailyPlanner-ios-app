@@ -4,60 +4,66 @@ struct TimelineRow:View {
     let activity: Activity
     
     var body: some View {
-        HStack(alignment: .top, spacing: 12){
+        HStack(alignment: .top, spacing: AppSpacing.md){
             
             //            timeline column
-            VStack(alignment: .leading, spacing: 4 ){
+            VStack(alignment: .leading, spacing: AppSpacing.xs ){
                 Text(
                     activity.startTime,
                     format: .dateTime.hour().minute()
                 )
-                .font(.subheadline)
+                .font(AppTypography.secondary)
                 .fontWeight(.medium)
+                .foregroundStyle(AppColors.textPrimary)
                 
                 Text(
                     activity.endTime,
                     format: .dateTime.hour().minute()
                 )
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .font(AppTypography.caption)
+                .foregroundStyle(AppColors.textSecondary)
             }
+            .border(.blue)
             
             //            activity content
-            VStack(alignment: .leading, spacing: 8 ){
+            VStack(alignment: .leading, spacing: AppSpacing.xs ){
                 Label(
                     activity.category.displayName,
                     systemImage: activity.category.iconName
                 )
-                .font(.caption)
-                .foregroundStyle(.orange)
+                .font(AppTypography.caption)
+                .foregroundStyle(AppColors.accentContent)
                 
                 Text(activity.title)
-                    .font(.headline)
+                    .font(AppTypography.sectionTitle)
+                    .foregroundStyle(AppColors.textPrimary)
                     .strikethrough(activity.isCompleted)
                 
                 if let note = activity.note {
                     Text(note)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(AppTypography.caption)
+                        .foregroundStyle(AppColors.textSecondary)
                 }
                 Text("\(activity.durationMinutes) minutes")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(AppTypography.caption)
+                    .foregroundStyle(AppColors.textSecondary)
+                Spacer(minLength: 0)
+
             }
+
             .frame(
                 maxWidth: .infinity,
                 alignment: .leading
             )
-            .padding(16)
-            .background(Color.orange.opacity(0.07))
+            .padding(AppSpacing.cardPadding)
+            .background(AppColors.accentSurface)
             .clipShape(
-                RoundedRectangle(cornerRadius: 16)
+                RoundedRectangle(cornerRadius: AppRadius.card)
             )
-            .padding(.leading, 12)
+            .padding(.leading, AppSpacing.md)
             .overlay(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 2)
-                    .fill(Color.orange.opacity(0.6))
+                RoundedRectangle(cornerRadius: AppRadius.timelineIndicator)
+                    .fill(AppColors.accent)
                     .frame(width: 3)
             }
         }

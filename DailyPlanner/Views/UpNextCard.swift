@@ -64,7 +64,7 @@ struct UpNextCard: View {
                     Spacer()
                     
                     Image(systemName: activity == nil ? "sun.max":"clock")
-                        .font(.title3)
+                        .font(AppTypography.sectionTitle)
                 }
                 .foregroundStyle(accentColor)
                 
@@ -73,7 +73,7 @@ struct UpNextCard: View {
                         .font(AppTypography.cardTitle)
                         .foregroundStyle(contentColor)
                     
-                    HStack(spacing: 4){
+                    HStack(spacing: AppSpacing.xs){
                         Text(activity.startTime, format: .dateTime.hour().minute())
                     }
                     .font(AppTypography.secondary)
