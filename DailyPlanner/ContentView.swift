@@ -31,99 +31,64 @@ struct ContentView: View {
             $0.isUpcoming(at: now)
         }
     }
+    // MARK: - Planning Window
     
-    //    var totalMinutes: Int {
-    //        activities
-    //            .filter { $0.isValid }
-    //            .reduce(0) {
-    //                $0 + $1.durationMinutes
-    //            }
-    //    }
+    private var dayStart: Date {
+        Calendar.current.date(
+            bySettingHour: 8,
+            minute: 0,
+            second: 0,
+            of: now
+        ) ?? now
+    }
     
-    //    var greeting: String {
-    //        let hour = Calendar.current.component(
-    //            .hour,
-    //            from: now
-    //        )
-    //
-    //        switch hour {
-    //        case 0..<12:
-    //            return "Good morning."
-    //        case 12..<18:
-    //            return "Good afternoon."
-    //        default:
-    //            return "Good evening."
-    //        }
-    //    }
+    private var dayEnd: Date {
+        Calendar.current.date(
+            bySettingHour: 20,
+            minute: 0,
+            second: 0,
+            of: now
+        ) ?? now
+    }
+    
+    private var timelineItems: [TimelineItem] {
+        TimelineBuilder.build(
+            activities: activities,
+            from: dayStart,
+            to: dayEnd
+        )
+    }
+    
     
     var body: some View {
-        ScrollView{
-            VStack (alignment: .leading, spacing: 24){
-                
-                TodayHeader(
-                    date: now,
-                    onAdd: {
-                        print("กดปุ่มเพิ่มกิจกรรม")
-                    }
-                )
-                
-                
-                //        card
-                UpNextCard(
-                    activity: nextActivity,
-                    now: now
-                )
-                
-                
-                //            activity sumary
-                
-                VStack(spacing: 4){
-                    HStack{
-                        Text("Your Activities")
-                            .font(.title2)
-                            .fontWeight(.semibold)
-                        
-                        Spacer()
-                        
-                        Text("\(activities.count) activities")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        
-                    }
-                    //                activities list
-                    VStack(spacing: 4) {
-                        ForEach(sortedActivities, id: \.id) { activity in
-                            ActivityRow(activity: activity)
+        ZStack{
+            Color.orange.opacity(0.025).ignoresSafeArea()
+            ScrollView{
+                VStack (alignment: .leading, spacing: 24){
+                    
+                    TodayHeader(
+                        date: now,
+                        onAdd: {
+                            print("Add activity tapped")
                         }
-                    }
-                }
-                
-                
-                
-                //card free time
-                VStack(alignment: .leading, spacing: 8){
-                    Text("FREE TIME")
-                        .font(.caption)
-                        .fontWeight(.semibold)
+                    )
                     
-                    Text("2 hours available")
-                        .font(.title2)
-                        .fontWeight(.semibold)
                     
-                    Text("07:00 - 09:00")
-                        .font(.subheadline)
+                    //        card
+                    UpNextCard(
+                        activity: nextActivity,
+                        now: now
+                    )
+                    
+                    //                    timeline
+                    DailyTimelineView(
+                        items: timelineItems
+                    )
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(20)
-                .background(Color.green.opacity(0.15))
-                .clipShape(RoundedRectangle(cornerRadius: 20))
-                
-                Spacer()
+                .padding()
                 
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding()
-            
         }
     }
 }

@@ -3,7 +3,7 @@ import Foundation
 enum TimelineBuilder {
     static func build (
         activities: [Activity],
-        form dayStart: Date,
+        from dayStart: Date,
         to dayEnd: Date
     ) -> [TimelineItem] {
         guard dayEnd > dayStart else {
