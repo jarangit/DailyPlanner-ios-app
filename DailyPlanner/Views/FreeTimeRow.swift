@@ -26,22 +26,22 @@ struct FreeTimeRow: View {
     }
     
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: AppSpacing.lg) {
             
             VStack(alignment: .leading, spacing: 4) {
                 Text(
                     start,
                     format: .dateTime.hour().minute()
                 )
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .font(AppTypography.sectionTitle)
+                .foregroundStyle(AppColors.textSecondary)
                 
                 Text(
                     end,
                     format: .dateTime.hour().minute()
                 )
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .font(AppTypography.caption)
+                .foregroundStyle(AppColors.textSecondary)
             }
             .frame(
                 alignment: .leading)
@@ -50,19 +50,19 @@ struct FreeTimeRow: View {
                 
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Free time")
-                        .font(.subheadline)
+                        .font(AppTypography.sectionTitle)
                         .fontWeight(.medium)
                     
                     Text(durationText)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(AppTypography.caption)
+                        .foregroundStyle(AppColors.textSecondary)
                 }
                 
                 Spacer(minLength: 0)
                 
            
             }
-            .padding(16)
+            .padding(AppSpacing.lg)
             .clipShape(
                 RoundedRectangle(cornerRadius: 16)
             )

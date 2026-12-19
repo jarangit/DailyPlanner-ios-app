@@ -10,7 +10,11 @@ struct UpNextCard: View {
     }
     
     private var accentColor: Color {
-        activity == nil ? .teal : .orange
+        activity == nil ? AppColors.freeTimeSurface : AppColors.accentSurface
+    }
+    
+    private var contentColor: Color {
+        activity == nil ? AppColors.freeTime: AppColors.accentContent
     }
     
     private var statusText: String {
@@ -50,57 +54,54 @@ struct UpNextCard: View {
     
     //    view
     var body:some View {
-        VStack(alignment: .leading, spacing: 12){
-            HStack {
-                Text(statusText)
-                    .font(.caption)
-                    .fontWeight(.semibold)
-                
-                Spacer()
-                
-                Image(systemName: activity == nil ? "sun.max":"clock")
-                    .font(.title3)
-            }
-            .foregroundStyle(accentColor)
-            
-            if let activity {
-                Text(activity.title)
-                    .font(.title)
-                    .fontWeight(.semibold)
-                
-                HStack(spacing: 4){
-                    Text(activity.startTime, format: .dateTime.hour().minute())
-                }
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                
-                if isInProgress {
-                    ProgressView(value: progress)
-                        .tint(accentColor)
+        DSCard(background: accentColor){
+            VStack(alignment: .leading, spacing: AppSpacing.sm){
+                HStack {
+                    Text(statusText)
+                        .font(AppTypography.label)
+                        .foregroundStyle(contentColor)
                     
-                    Text(
-                        "\(max(0, Int(ceil(activity.endTime.timeIntervalSince(now) / 60)))) minutes remaining"
-                    )
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    Spacer()
+                    
+                    Image(systemName: activity == nil ? "sun.max":"clock")
+                        .font(.title3)
                 }
-            } else {
-                Text("Enjoy your free time.")
-                    .font(.title)
-                    .fontWeight(.semibold)
+                .foregroundStyle(accentColor)
                 
-                Text("No more activities scheduled.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                
+                if let activity {
+                    Text(activity.title)
+                        .font(AppTypography.cardTitle)
+                        .foregroundStyle(contentColor)
+                    
+                    HStack(spacing: 4){
+                        Text(activity.startTime, format: .dateTime.hour().minute())
+                    }
+                    .font(AppTypography.secondary)
+                    .foregroundStyle(AppColors.textSecondary)
+                    
+                    if isInProgress {
+                        ProgressView(value: progress)
+                            .tint(accentColor)
+                        
+                        Text(
+                            "\(max(0, Int(ceil(activity.endTime.timeIntervalSince(now) / 60)))) minutes remaining"
+                        )
+                        .font(AppTypography.caption)
+                        .foregroundStyle(AppColors.textSecondary)
+                    }
+                } else {
+                    Text("Enjoy your free time.")
+                        .font(AppTypography.cardTitle)
+                        .fontWeight(.semibold)
+                    
+                    Text("No more activities scheduled.")
+                        .font(AppTypography.sectionTitle)
+                        .foregroundStyle(AppColors.textSecondary)
+                    
+                }
             }
+            
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(24)
-        .background(accentColor.opacity(0.12))
-        .clipShape(
-            RoundedRectangle(cornerRadius: 24)
-        )
     }
 }
 
