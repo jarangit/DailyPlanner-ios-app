@@ -13,7 +13,6 @@ enum AppSpacing {
     static let screenPadding = lg
     static let sectionSpacing = xl
     static let cardPadding = lg
-    static let timelineTimeColumnWidth: CGFloat = xxxl
-    static let timelineContentSpacing: CGFloat = 20
-    static let compactContentSpacing: CGFloat = 6
+    static let timelineContentSpacing: CGFloat = lg
+    static let compactContentSpacing = sm
 }

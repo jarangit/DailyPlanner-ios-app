@@ -45,7 +45,7 @@ struct FreeTimeRow: View {
                 .foregroundStyle(AppColors.textSecondary)
             }
             .frame(
-                width: AppSpacing.timelineTimeColumnWidth,
+                width: AppLayout.timelineTimeColumnWidth,
                 alignment: .leading
             )
             
