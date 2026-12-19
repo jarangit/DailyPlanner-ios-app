@@ -44,7 +44,10 @@ struct FreeTimeRow: View {
                 .font(AppTypography.caption)
                 .foregroundStyle(AppColors.textSecondary)
             }
-           
+            .frame(
+                width: AppSpacing.timelineTimeColumnWidth,
+                alignment: .leading
+            )
             
             VStack(alignment: .leading, spacing: AppSpacing.xs ){
 

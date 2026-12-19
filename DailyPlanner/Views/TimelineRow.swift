@@ -23,7 +23,10 @@ struct TimelineRow:View {
                 .font(AppTypography.caption)
                 .foregroundStyle(AppColors.textSecondary)
             }
-            .border(.blue)
+            .frame(
+                width: AppSpacing.timelineTimeColumnWidth,
+                alignment: .leading
+            )
             
             //            activity content
             VStack(alignment: .leading, spacing: AppSpacing.xs ){
