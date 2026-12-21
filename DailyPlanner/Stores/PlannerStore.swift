@@ -50,7 +50,7 @@ final class PlannerStore {
     func currentActivity(at date: Date) -> Activity?{
         activities
             .filter{
-                !$0.isCompleted && $0.isInProgress(at: date)
+                $0.isInProgress(at: date)
             }
             .sorted{
                 $0.startTime < $1.startTime
@@ -61,7 +61,11 @@ final class PlannerStore {
     func nextActivity(at date: Date) -> Activity? {
         activities
             .filter{
-                !$0.isCompleted && $0.isUpcoming(at: date)
+                Calendar.current.isDate(
+                    $0.startTime,
+                    inSameDayAs: date
+                ) &&
+                $0.isUpcoming(at: date)
             }
             .sorted{
                 $0.startTime < $1.startTime

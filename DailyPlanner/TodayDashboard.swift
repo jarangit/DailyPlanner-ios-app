@@ -20,17 +20,15 @@ struct TodayDashboard: View {
         self.now = now
     }
     
-    var sortedActivities: [Activity] {
-        store.activities.sorted {
-            $0.startTime < $1.startTime
-        }
+  
+    private var currentActivity: Activity? {
+        store.currentActivity(at: now)
     }
     
-    var nextActivity: Activity? {
-        sortedActivities.first {
-            $0.isUpcoming(at: now)
-        }
+    private var nextActivity: Activity? {
+        store.nextActivity(at: now)
     }
+    
     // MARK: - Planning Window
     
     private var dayStart: Date {
@@ -75,7 +73,13 @@ struct TodayDashboard: View {
                         }
                     )
                     
-                    
+//                    current activity
+                    if let currentActivity {
+                        CurrentActivityCard(
+                            activity: currentActivity,
+                            now: now
+                        )
+                    }
                     
                     //        card
                     UpNextCard(
@@ -104,7 +108,7 @@ struct TodayDashboard: View {
 #Preview("Morning") {
     let date =
     Calendar.current.date(
-        bySettingHour: 9,
+        bySettingHour: 8,
         minute: 30,
         second: 0,
         of: Date()

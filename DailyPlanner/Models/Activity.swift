@@ -50,14 +50,12 @@ struct Activity {
     func isInProgress(at date: Date) -> Bool {
         isValid &&
         startTime <= date &&
-        date < endTime &&
-        !isCompleted
+        date < endTime
     }
     
     func isUpcoming(at date: Date) -> Bool {
         isValid &&
-        startTime > date &&
-        !isCompleted
+        startTime > date 
     }
     
     mutating func markAsCompleted() {
