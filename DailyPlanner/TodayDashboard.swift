@@ -50,7 +50,7 @@ struct TodayDashboard: View {
     
     private var dayEnd: Date {
         Calendar.current.date(
-            bySettingHour: 20,
+            bySettingHour: 23,
             minute: 0,
             second: 0,
             of: now
@@ -107,7 +107,8 @@ struct TodayDashboard: View {
                     
                     //                    timeline
                     DailyTimelineView(
-                        items: timelineItems
+                        items: timelineItems,
+                        now: now
                     )
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -187,5 +188,33 @@ private enum TodayDashboardPreviewData {
     TodayDashboardPreviewData.dashboard(
         at: date,
         activities: completedActivities
+    )
+}
+
+#Preview("Timeline - During meeting") {
+
+    let date = TodayDashboardPreviewData.date(
+        hour: 10,
+        minute: 30
+    )
+
+    TodayDashboardPreviewData.dashboard(
+        at: date,
+        activities: ActivitySampleData
+            .makeActivities(for: date)
+    )
+}
+
+#Preview("Timeline - Free time") {
+
+    let date = TodayDashboardPreviewData.date(
+        hour: 11,
+        minute: 15
+    )
+
+    TodayDashboardPreviewData.dashboard(
+        at: date,
+        activities: ActivitySampleData
+            .makeActivities(for: date)
     )
 }

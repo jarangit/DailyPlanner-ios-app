@@ -25,6 +25,18 @@ enum TimelineItem: Identifiable {
         }
     }
     
+    var endTime: Date {
+        
+        switch self {
+            
+        case .activity(let activity):
+            return activity.endTime
+            
+        case .freeTime(_, let end):
+            return end
+        }
+    }
+    
     var freetimeInternal: DateInterval? {
         
         guard case let .freeTime(start, end) = self else {
@@ -40,4 +52,15 @@ enum TimelineItem: Identifiable {
             end: end
         )
     }
+    
+    //    func
+    func status(at date: Date) -> TimelineStatus {
+        
+        TimelineStatus.resolve(
+            start: startTime,
+            end: endTime,
+            at: date
+        )
+    }
+    
 }

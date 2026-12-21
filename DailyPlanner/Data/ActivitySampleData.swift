@@ -53,6 +53,18 @@ enum ActivitySampleData {
                 startTime: time(18),
                 endTime: time(19),
                 category: .personal
+            ),
+            Activity(
+                title: "Learn coding",
+                startTime: time(21),
+                endTime: time(22),
+                category: .personal
+            ),
+            Activity(
+                title: "Play game",
+                startTime: time(22),
+                endTime: time(23),
+                category: .personal
             )
         ]
     }

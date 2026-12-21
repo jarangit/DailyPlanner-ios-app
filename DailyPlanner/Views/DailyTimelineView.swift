@@ -2,40 +2,45 @@
 import SwiftUI
 
 struct DailyTimelineView: View {
-
+    
     let items: [TimelineItem]
-
+    let now: Date
+    
     var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.timelineContentSpacing) {
-
+            
             Text("Your timeline")
                 .font(AppTypography.sectionTitle)
-
+            
             if items.isEmpty {
-
+                
                 Text("Nothing scheduled today.")
                     .font(AppTypography.secondary)
                     .foregroundStyle(AppColors.textSecondary)
-
+                
             } else {
-
+                
                 LazyVStack(
                     alignment: .leading,
                     spacing: AppSpacing.md
                 ) {
                     ForEach(items) { item in
-
+                        
+                        let status = item.status(at: now)
+                        
                         switch item {
-
+                            
                         case .activity(let activity):
                             TimelineRow(
-                                activity: activity
+                                activity: activity,
+                                status: status
                             )
-
+                            
                         case .freeTime(let start, let end):
                             FreeTimeRow(
                                 start: start,
-                                end: end
+                                end: end,
+                                status: status
                             )
                         }
                     }
@@ -47,14 +52,14 @@ struct DailyTimelineView: View {
 #Preview("With activities") {
     let start = Date()
     let end = start.addingTimeInterval(3600)
-
+    
     let activity = Activity(
         title: "Team meeting",
         startTime: start,
         endTime: end,
         category: .work
     )
-
+    
     DailyTimelineView(
         items: [
             .activity(activity),
@@ -62,12 +67,18 @@ struct DailyTimelineView: View {
                 start: end,
                 end: end.addingTimeInterval(3600)
             )
-        ]
+        ],
+        now: Date()
     )
     .padding()
 }
 
 #Preview("Empty") {
-    DailyTimelineView(items: [])
-        .padding()
+    DailyTimelineView(
+        items: [],
+        now: Date()
+    )
+    .padding()
 }
+
+

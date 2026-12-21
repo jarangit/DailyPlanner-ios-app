@@ -1,13 +1,73 @@
 import SwiftUI
 
 struct TimelineRow:View {
-    let activity: Activity
     
+    let activity: Activity
+    let status: TimelineStatus
+    
+    init(activity: Activity, status: TimelineStatus) {
+        self.activity = activity
+        self.status = status
+    }
+    //    presentation
+    private var backgroundColor: Color {
+        
+        switch status {
+            
+        case .past:
+            return AppColors.cardSurface
+            
+        case .current:
+            return AppColors.accentSurface
+            
+        case .upcoming:
+            return AppColors.cardSurface
+        }
+    }
+    
+    private var indicatorColor: Color {
+        
+        switch status {
+            
+        case .past:
+            return AppColors.textSecondary
+            
+        case .current:
+            return AppColors.accent
+            
+        case .upcoming:
+            return AppColors.accentSurface
+        }
+    }
+    
+    
+    private var titleColor: Color {
+        
+        switch status {
+            
+        case .past:
+            return AppColors.textSecondary
+            
+        case .current, .upcoming:
+            return AppColors.textPrimary
+        }
+    }
+    
+    //    view
     var body: some View {
         HStack(alignment: .top, spacing: AppSpacing.md){
             
             //            timeline column
             VStack(alignment: .leading, spacing: AppSpacing.xs ){
+                if status == .current {
+                    Label(
+                        "Now",
+                        systemImage: "clock"
+                    )
+                    .font(AppTypography.caption)
+                    .foregroundStyle(AppColors.accentContent)
+                }
+               
                 Text(
                     activity.startTime,
                     format: .dateTime.hour().minute()
@@ -39,7 +99,7 @@ struct TimelineRow:View {
                 
                 Text(activity.title)
                     .font(AppTypography.sectionTitle)
-                    .foregroundStyle(AppColors.textPrimary)
+                    .foregroundStyle(titleColor)
                     .strikethrough(activity.isCompleted)
                 
                 if let note = activity.note {
@@ -51,31 +111,49 @@ struct TimelineRow:View {
                     .font(AppTypography.caption)
                     .foregroundStyle(AppColors.textSecondary)
                 Spacer(minLength: 0)
-
+                
             }
-
+            
             .frame(
                 maxWidth: .infinity,
                 alignment: .leading
             )
             .padding(AppSpacing.cardPadding)
-            .background(AppColors.accentSurface)
+            .background(backgroundColor)
             .clipShape(
                 RoundedRectangle(cornerRadius: AppRadius.card)
             )
             .padding(.leading, AppSpacing.md)
             .overlay(alignment: .leading) {
                 RoundedRectangle(cornerRadius: AppRadius.timelineIndicator)
-                    .fill(AppColors.accent)
+                    .fill(indicatorColor)
                     .frame(width: 3)
             }
         }
     }
 }
 
-#Preview {
-    TimelineRow(
-        activity: ActivitySampleData.makeActivities()[0]
-    )
+#Preview("Timeline states") {
+
+    let activity = ActivitySampleData
+        .makeActivities()[0]
+
+    VStack(spacing: AppSpacing.md) {
+
+        TimelineRow(
+            activity: activity,
+            status: .past
+        )
+
+        TimelineRow(
+            activity: activity,
+            status: .current
+        )
+
+        TimelineRow(
+            activity: activity,
+            status: .upcoming
+        )
+    }
     .padding()
 }
