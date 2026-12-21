@@ -44,3 +44,30 @@ struct DailyTimelineView: View {
         }
     }
 }
+#Preview("With activities") {
+    let start = Date()
+    let end = start.addingTimeInterval(3600)
+
+    let activity = Activity(
+        title: "Team meeting",
+        startTime: start,
+        endTime: end,
+        category: .work
+    )
+
+    DailyTimelineView(
+        items: [
+            .activity(activity),
+            .freeTime(
+                start: end,
+                end: end.addingTimeInterval(3600)
+            )
+        ]
+    )
+    .padding()
+}
+
+#Preview("Empty") {
+    DailyTimelineView(items: [])
+        .padding()
+}

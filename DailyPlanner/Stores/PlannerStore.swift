@@ -5,6 +5,24 @@ import Observation
 final class PlannerStore {
     private(set) var activities: [Activity]
     
+    var completedCount: Int {
+        activities.filter{
+            $0.isCompleted
+        }.count
+    }
+    
+    var remainingCount: Int {
+        activities.count - completedCount
+    }
+    
+    var progress: Double {
+        guard !activities.isEmpty else {
+            return 0
+        }
+        
+        return Double(completedCount) / Double(activities.count)
+    }
+    
     init(activities: [Activity] = []) {
         self.activities = activities
     }
@@ -28,4 +46,28 @@ final class PlannerStore {
             $0.id == id
         }
     }
+    
+    func currentActivity(at date: Date) -> Activity?{
+        activities
+            .filter{
+                !$0.isCompleted && $0.isInProgress(at: date)
+            }
+            .sorted{
+                $0.startTime < $1.startTime
+            }
+            .first
+    }
+    
+    func nextActivity(at date: Date) -> Activity? {
+        activities
+            .filter{
+                !$0.isCompleted && $0.isUpcoming(at: date)
+            }
+            .sorted{
+                $0.startTime < $1.startTime
+            }
+            .first
+    }
+    
+    
 }

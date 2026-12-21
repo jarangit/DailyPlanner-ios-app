@@ -8,109 +8,126 @@
 import SwiftUI
 
 struct ContentView: View {
-
-  let activities: [Activity]
-  let now: Date
-
-  init(
-    activities: [Activity]? = nil,
-    now: Date = Date()
-  ) {
-    self.now = now
-    self.activities = activities ?? ActivitySampleData.makeActivities(for: now)
-  }
-
-  var sortedActivities: [Activity] {
-    activities.sorted {
-      $0.startTime < $1.startTime
+    
+    @Environment(PlannerStore.self)
+    private var store
+    
+    let now: Date
+    
+    init(
+        now: Date = Date()
+    ) {
+        self.now = now
     }
-  }
-
-  var nextActivity: Activity? {
-    sortedActivities.first {
-      $0.isUpcoming(at: now)
-    }
-  }
-  // MARK: - Planning Window
-
-  private var dayStart: Date {
-    Calendar.current.date(
-      bySettingHour: 8,
-      minute: 0,
-      second: 0,
-      of: now
-    ) ?? now
-  }
-
-  private var dayEnd: Date {
-    Calendar.current.date(
-      bySettingHour: 20,
-      minute: 0,
-      second: 0,
-      of: now
-    ) ?? now
-  }
-
-  private var timelineItems: [TimelineItem] {
-    TimelineBuilder.build(
-      activities: activities,
-      from: dayStart,
-      to: dayEnd
-    )
-  }
-
-  var body: some View {
-    ZStack {
-      AppColors.canvas.ignoresSafeArea()
-      ScrollView {
-        VStack(alignment: .leading, spacing: AppSpacing.sectionSpacing) {
-
-          TodayHeader(
-            date: now,
-            onAdd: {
-              print("Add activity tapped")
-            }
-          )
-
-          //        card
-          UpNextCard(
-            activity: nextActivity,
-            now: now
-          )
-
-          //                    timeline
-          DailyTimelineView(
-            items: timelineItems
-          )
+    
+    var sortedActivities: [Activity] {
+        store.activities.sorted {
+            $0.startTime < $1.startTime
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(AppSpacing.screenPadding)
-
-      }
     }
-  }
+    
+    var nextActivity: Activity? {
+        sortedActivities.first {
+            $0.isUpcoming(at: now)
+        }
+    }
+    // MARK: - Planning Window
+    
+    private var dayStart: Date {
+        Calendar.current.date(
+            bySettingHour: 8,
+            minute: 0,
+            second: 0,
+            of: now
+        ) ?? now
+    }
+    
+    private var dayEnd: Date {
+        Calendar.current.date(
+            bySettingHour: 20,
+            minute: 0,
+            second: 0,
+            of: now
+        ) ?? now
+    }
+    
+    private var timelineItems: [TimelineItem] {
+        TimelineBuilder.build(
+            activities: store.activities,
+            from: dayStart,
+            to: dayEnd
+        )
+    }
+    
+    var body: some View {
+        ZStack {
+            AppColors.canvas.ignoresSafeArea()
+            ScrollView {
+                VStack(
+                    alignment: .leading,
+                    spacing: AppSpacing.sectionSpacing
+                ) {
+                    
+                    TodayHeader(
+                        date: now,
+                        onAdd: {
+                            print("Add activity tapped")
+                        }
+                    )
+                    
+                    
+                    
+                    //        card
+                    UpNextCard(
+                        activity: nextActivity,
+                        now: now
+                    )
+                    
+                    //                    progress view
+                    ActivityProgressView(
+                        completed: store.completedCount, total: store.activities.count
+                    )
+                    
+                    //                    timeline
+                    DailyTimelineView(
+                        items: timelineItems
+                    )
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(AppSpacing.screenPadding)
+                
+            }
+        }
+    }
 }
 
 #Preview("Morning") {
-  let date =
+    let date =
     Calendar.current.date(
-      bySettingHour: 9,
-      minute: 30,
-      second: 0,
-      of: Date()
+        bySettingHour: 9,
+        minute: 30,
+        second: 0,
+        of: Date()
     ) ?? Date()
-
-  ContentView(now: date)
+    
+    ContentView(now: date)
+        .environment(PlannerStore(
+            activities: ActivitySampleData.makeActivities(for: date)
+        ))
 }
 
 #Preview("Evening") {
-  let date =
+    let date =
     Calendar.current.date(
-      bySettingHour: 20,
-      minute: 0,
-      second: 0,
-      of: Date()
+        bySettingHour: 20,
+        minute: 0,
+        second: 0,
+        of: Date()
     ) ?? Date()
-
-  ContentView(now: date)
+    
+    ContentView(now: date)
+        .environment(PlannerStore(
+            activities: ActivitySampleData.makeActivities(for: date)
+        ))
+    
 }
