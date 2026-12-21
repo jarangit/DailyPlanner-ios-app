@@ -12,7 +12,6 @@ struct ActivityCompletionDemo: View {
                 
                 Text("Learn Swift")
                     .font(AppTypography.body)
-                    .strikethrough(isCompleted)
                 
                 Spacer()
             }

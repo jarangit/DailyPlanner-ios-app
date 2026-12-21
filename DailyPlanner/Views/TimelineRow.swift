@@ -100,7 +100,6 @@ struct TimelineRow:View {
                 Text(activity.title)
                     .font(AppTypography.sectionTitle)
                     .foregroundStyle(titleColor)
-                    .strikethrough(activity.isCompleted)
                 
                 if let note = activity.note {
                     Text(note)
