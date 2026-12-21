@@ -53,4 +53,20 @@ enum TimelineBuilder {
         
         return items
     }
+    
+    static func currentFreeTime(
+        in items: [TimelineItem],
+        at date: Date
+    ) -> DateInterval? {
+        
+        items
+            .compactMap {  item in
+                item.freetimeInternal
+            }
+            .first { interval in
+                interval.start <= date &&
+                date < interval.end
+            }
+        
+    }
 }

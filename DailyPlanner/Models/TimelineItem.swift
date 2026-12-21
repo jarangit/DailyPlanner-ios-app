@@ -16,12 +16,28 @@ enum TimelineItem: Identifiable {
     }
     
     var startTime: Date {
-          switch self {
-          case .activity(let activity):
-              return activity.startTime
-
-          case .freeTime(let start, _):
-              return start
-          }
-      }
+        switch self {
+        case .activity(let activity):
+            return activity.startTime
+            
+        case .freeTime(let start, _):
+            return start
+        }
+    }
+    
+    var freetimeInternal: DateInterval? {
+        
+        guard case let .freeTime(start, end) = self else {
+            return nil
+        }
+        
+        guard end > start else {
+            return nil
+        }
+        
+        return DateInterval(
+            start: start,
+            end: end
+        )
+    }
 }
