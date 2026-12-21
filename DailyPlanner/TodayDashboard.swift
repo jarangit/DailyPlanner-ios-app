@@ -105,33 +105,73 @@ struct TodayDashboard: View {
     }
 }
 
-#Preview("Morning") {
-    let date =
-    Calendar.current.date(
-        bySettingHour: 8,
-        minute: 30,
-        second: 0,
-        of: Date()
-    ) ?? Date()
-    
-    TodayDashboard(now: date)
-        .environment(PlannerStore(
-            activities: ActivitySampleData.makeActivities(for: date)
-        ))
+private enum TodayDashboardPreviewData {
+    static func date(hour: Int, minute: Int = 0) -> Date {
+        Calendar.current.date(
+            bySettingHour: hour,
+            minute: minute,
+            second: 0,
+            of: Date()
+        ) ?? Date()
+    }
+
+    static func dashboard(
+        at date: Date,
+        activities: [Activity]
+    ) -> some View {
+        TodayDashboard(now: date)
+            .environment(PlannerStore(activities: activities))
+    }
 }
 
-#Preview("Evening") {
-    let date =
-    Calendar.current.date(
-        bySettingHour: 20,
-        minute: 0,
-        second: 0,
-        of: Date()
-    ) ?? Date()
-    
-    TodayDashboard(now: date)
-        .environment(PlannerStore(
-            activities: ActivitySampleData.makeActivities(for: date)
-        ))
-    
+#Preview("กำลังทำกิจกรรม") {
+    let date = TodayDashboardPreviewData.date(hour: 8, minute: 30)
+
+    TodayDashboardPreviewData.dashboard(
+        at: date,
+        activities: ActivitySampleData.makeActivities(for: date)
+    )
+}
+
+#Preview("ช่วงว่างก่อนกิจกรรมถัดไป") {
+    let date = TodayDashboardPreviewData.date(hour: 9, minute: 30)
+
+    TodayDashboardPreviewData.dashboard(
+        at: date,
+        activities: ActivitySampleData.makeActivities(for: date)
+    )
+}
+
+#Preview("จบวันแล้ว") {
+    let date = TodayDashboardPreviewData.date(hour: 20)
+
+    TodayDashboardPreviewData.dashboard(
+        at: date,
+        activities: ActivitySampleData.makeActivities(for: date)
+    )
+}
+
+#Preview("ไม่มีข้อมูลกิจกรรม") {
+    let date = TodayDashboardPreviewData.date(hour: 9, minute: 30)
+
+    TodayDashboardPreviewData.dashboard(
+        at: date,
+        activities: []
+    )
+}
+
+#Preview("ทำกิจกรรมครบแล้ว") {
+    let date = TodayDashboardPreviewData.date(hour: 20)
+    let completedActivities = ActivitySampleData
+        .makeActivities(for: date)
+        .map { activity in
+            var completedActivity = activity
+            completedActivity.isCompleted = true
+            return completedActivity
+        }
+
+    TodayDashboardPreviewData.dashboard(
+        at: date,
+        activities: completedActivities
+    )
 }
