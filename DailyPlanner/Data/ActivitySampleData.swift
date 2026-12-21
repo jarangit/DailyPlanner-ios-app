@@ -24,6 +24,12 @@ enum ActivitySampleData {
 
         return [
             Activity(
+                title: "Walk around",
+                startTime: time(8),
+                endTime: time(9),
+                category: .personal,
+            ),
+            Activity(
                 title: "Team meeting",
                 startTime: time(10),
                 endTime: time(11),
