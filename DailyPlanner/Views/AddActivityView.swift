@@ -95,6 +95,7 @@ struct AddActivityView: View {
                         .onSubmit {
                             focusedField = .note
                         }
+                    }
                         
                         Section("Note (optional)") {
                             TextEditor(
@@ -103,7 +104,7 @@ struct AddActivityView: View {
                             .frame(minHeight: 100)
                             .focused(
                                 $focusedField,
-                                equals: .title
+                                equals: .note
                             )
                         }
                         
@@ -179,7 +180,7 @@ struct AddActivityView: View {
             }
         }
     }
-}
+
 
 #Preview("Default time") {
 
