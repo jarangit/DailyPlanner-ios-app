@@ -118,7 +118,9 @@ struct TodayDashboard: View {
         .sheet(
             isPresented: $isShowingAddAcivity
         ){
-            AddActivityView()
+            AddActivityView(
+                date:now
+            )
         }
     }
 }

@@ -7,6 +7,21 @@ struct AddActivityView: View {
     
     @State private var title = ""
     @State private var note = ""
+    @State private var startTime: Date
+    @State private var endTime: Date
+    
+    private let planningDate: Date
+    
+    init(date:Date = Date()){
+        
+        self.planningDate = date
+        
+        let defaults = ActivityTimeDefaults.make(for: date)
+        
+        _startTime = State(initialValue: defaults.start)
+        _endTime = State(initialValue: defaults.end)
+        
+    }
     
     private enum Field: Hashable {
         case title
@@ -14,6 +29,53 @@ struct AddActivityView: View {
     }
     
     @FocusState private var focusedField: Field?
+    
+    private var dayStart: Date {
+        
+        Calendar.current.date(
+            bySettingHour: 8,
+            minute: 0,
+            second: 0,
+            of: planningDate
+        ) ?? planningDate
+    }
+    
+    private var dayEnd: Date {
+        
+        Calendar.current.date(
+            bySettingHour: 23,
+            minute: 0,
+            second: 0,
+            of: planningDate
+        ) ?? planningDate
+    }
+    
+    private var durationMinutes: Int {
+        
+        Int(
+            endTime.timeIntervalSince(startTime) / 60
+        )
+    }
+    
+    private var durationText: String {
+        
+        guard durationMinutes > 0 else {
+            return "Invalid time range"
+        }
+        
+        let hours = durationMinutes / 60
+        let minutes = durationMinutes % 60
+        
+        if hours == 0 {
+            return "\(minutes) min"
+        }
+        
+        if minutes == 0 {
+            return "\(hours) hr"
+        }
+        
+        return "\(hours) hr \(minutes) min"
+    }
     
     var body: some View {
         NavigationStack{
@@ -43,6 +105,50 @@ struct AddActivityView: View {
                                 $focusedField,
                                 equals: .title
                             )
+                        }
+                        
+                        Section("Time"){
+                            DatePicker(
+                                "Starts",
+                                selection: $startTime,
+                                in:dayStart...dayEnd.addingTimeInterval(-60),
+                                displayedComponents: .hourAndMinute                            )
+                        }
+                        .datePickerStyle(.compact)
+                        .onChange(of: startTime) { oldValue, newValue in
+                            
+                            let previousDuration = endTime
+                                .timeIntervalSince(oldValue)
+                            
+                            let duration = previousDuration > 0
+                            ? previousDuration
+                            : 3600
+                            
+                            endTime = min(
+                                newValue.addingTimeInterval(duration),
+                                dayEnd
+                            )
+                        }
+                        
+                        DatePicker(
+                            "Ends",
+                            selection: $endTime,
+                            in: dayStart.addingTimeInterval(60)...dayEnd,
+                            displayedComponents: .hourAndMinute
+                        )
+                        HStack {
+                            
+                            Text("Duration")
+                                .foregroundStyle(AppColors.textSecondary)
+                            
+                            Spacer()
+                            
+                            Text(durationText)
+                                .foregroundStyle(
+                                    durationMinutes > 0
+                                    ? AppColors.textPrimary
+                                    : Color.red
+                                )
                         }
                     }
                 }
@@ -75,9 +181,18 @@ struct AddActivityView: View {
     }
 }
 
-#Preview {
-    AddActivityView()
+#Preview("Default time") {
+
+    let date = Calendar.current.date(
+        bySettingHour: 10,
+        minute: 23,
+        second: 0,
+        of: Date()
+    ) ?? Date()
+
+    AddActivityView(date: date)
 }
+
 #Preview("Dark mode") {
     
     AddActivityView()
