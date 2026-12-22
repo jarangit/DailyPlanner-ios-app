@@ -12,6 +12,8 @@ struct TodayDashboard: View {
     @Environment(PlannerStore.self)
     private var store
     
+    @State private var isShowingAddAcivity = false
+    
     let now: Date
     
     init(
@@ -79,7 +81,7 @@ struct TodayDashboard: View {
                     TodayHeader(
                         date: now,
                         onAdd: {
-                            print("Add activity tapped")
+                            isShowingAddAcivity = true
                         }
                     )
                     
@@ -112,6 +114,11 @@ struct TodayDashboard: View {
                 .padding(AppSpacing.screenPadding)
                 
             }
+        }
+        .sheet(
+            isPresented: $isShowingAddAcivity
+        ){
+            AddActivityView()
         }
     }
 }
