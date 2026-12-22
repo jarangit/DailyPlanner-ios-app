@@ -98,3 +98,19 @@ struct CurrentActivityCard: View {
         ), now: Date()
     ).padding()
 }
+
+#Preview("In progress") {
+
+    let now = Date()
+
+    CurrentActivityCard(
+        activity: Activity(
+            title: "Team meeting",
+            startTime: now.addingTimeInterval(-1800),
+            endTime: now.addingTimeInterval(1800),
+            category: .work
+        ),
+        now: now
+    )
+    .padding()
+}

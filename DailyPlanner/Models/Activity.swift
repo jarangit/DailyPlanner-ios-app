@@ -23,7 +23,6 @@ struct Activity {
         endTime: Date,
         category:ActivityCategory,
         note:String? = nil,
-        isCompleted: Bool = false
     ){
         self.id = id
         self.title = title

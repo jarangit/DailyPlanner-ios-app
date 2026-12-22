@@ -61,7 +61,7 @@ enum TimelineBuilder {
         
         items
             .compactMap {  item in
-                item.freetimeInternal
+                item.freeTimeInterval
             }
             .first { interval in
                 interval.start <= date &&

@@ -59,14 +59,7 @@ struct TimelineRow:View {
             
             //            timeline column
             VStack(alignment: .leading, spacing: AppSpacing.xs ){
-                if status == .current {
-                    Label(
-                        "Now",
-                        systemImage: "clock"
-                    )
-                    .font(AppTypography.caption)
-                    .foregroundStyle(AppColors.accentContent)
-                }
+               
                
                 Text(
                     activity.startTime,
@@ -90,6 +83,14 @@ struct TimelineRow:View {
             
             //            activity content
             VStack(alignment: .leading, spacing: AppSpacing.xs ){
+                if status == .current {
+                    Label(
+                        "Now",
+                        systemImage: "clock"
+                    )
+                    .font(AppTypography.caption)
+                    .foregroundStyle(AppColors.accentContent)
+                }
                 Label(
                     activity.category.displayName,
                     systemImage: activity.category.iconName
@@ -155,4 +156,18 @@ struct TimelineRow:View {
         )
     }
     .padding()
+}
+
+#Preview("Accessibility") {
+
+    TimelineRow(
+        activity: ActivitySampleData
+            .makeActivities()[0],
+        status: .current
+    )
+    .padding()
+    .environment(
+        \.dynamicTypeSize,
+        .accessibility3
+    )
 }

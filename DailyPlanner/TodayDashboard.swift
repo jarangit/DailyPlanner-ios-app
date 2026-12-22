@@ -28,14 +28,7 @@ struct TodayDashboard: View {
         store.nextActivity(at: now)
     }
     
-    private var currentFreeTime: DateInterval? {
-        
-        TimelineBuilder.currentFreeTime(
-            in: timelineItems,
-            at: now
-        )
-    }
-    
+    //
     
     // MARK: - Planning Window
     
@@ -66,6 +59,15 @@ struct TodayDashboard: View {
     }
     
     var body: some View {
+        
+        let items = timelineItems
+        
+        let currentFreeTime =
+        TimelineBuilder.currentFreeTime(
+            in: items,
+            at: now
+        )
+        
         ZStack {
             AppColors.canvas.ignoresSafeArea()
             ScrollView {
@@ -89,7 +91,8 @@ struct TodayDashboard: View {
                         )
                     } else if let currentFreeTime {
                         FreeTimeCard (
-                            interval: currentFreeTime, now: now
+                            interval: currentFreeTime,
+                            now: now
                         )
                     }
                     
@@ -101,7 +104,7 @@ struct TodayDashboard: View {
                     
                     //                    timeline
                     DailyTimelineView(
-                        items: timelineItems,
+                        items: items,
                         now: now
                     )
                 }
@@ -144,6 +147,57 @@ private enum TodayDashboardPreviewData {
 
 
 #Preview("Timeline - During meeting") {
+    
+    let date = TodayDashboardPreviewData.date(
+        hour: 10,
+        minute: 30
+    )
+    
+    TodayDashboardPreviewData.dashboard(
+        at: date,
+        activities: ActivitySampleData
+            .makeActivities(for: date)
+    )
+}
+
+#Preview("Timeline - Free time") {
+    
+    let date = TodayDashboardPreviewData.date(
+        hour: 11,
+        minute: 15
+    )
+    
+    TodayDashboardPreviewData.dashboard(
+        at: date,
+        activities: ActivitySampleData
+            .makeActivities(for: date)
+    )
+}
+#Preview("Empty schedule") {
+
+    let date = TodayDashboardPreviewData.date(
+        hour: 9,
+        minute: 30
+    )
+
+    TodayDashboardPreviewData.dashboard(
+        at: date,
+        activities: []
+    )
+}
+#Preview("End of day") {
+
+    let date = TodayDashboardPreviewData.date(
+        hour: 23
+    )
+
+    TodayDashboardPreviewData.dashboard(
+        at: date,
+        activities: ActivitySampleData
+            .makeActivities(for: date)
+    )
+}
+#Preview("Dark mode") {
 
     let date = TodayDashboardPreviewData.date(
         hour: 10,
@@ -155,18 +209,5 @@ private enum TodayDashboardPreviewData {
         activities: ActivitySampleData
             .makeActivities(for: date)
     )
-}
-
-#Preview("Timeline - Free time") {
-
-    let date = TodayDashboardPreviewData.date(
-        hour: 11,
-        minute: 15
-    )
-
-    TodayDashboardPreviewData.dashboard(
-        at: date,
-        activities: ActivitySampleData
-            .makeActivities(for: date)
-    )
+    .preferredColorScheme(.dark)
 }

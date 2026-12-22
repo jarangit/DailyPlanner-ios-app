@@ -4,7 +4,7 @@ import SwiftUI
 struct ContentView: View {
     var body: some View {
         TimelineView(
-            .periodic(from: .now, by: 60)
+            .everyMinute
         ){ context in
             TodayDashboard(
                 now: context.date

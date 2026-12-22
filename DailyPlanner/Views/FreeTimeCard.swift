@@ -14,7 +14,7 @@ struct FreeTimeCard: View {
     
     //    devired values
     
-    private var remainingMintes: Int {
+    private var remainingMinutes: Int {
         max(
             0,
             Int(
@@ -28,8 +28,8 @@ struct FreeTimeCard: View {
     
     private var remainingText: String {
         
-        let hours = remainingMintes /  60
-        let minutes = remainingMintes % 60
+        let hours = remainingMinutes /  60
+        let minutes = remainingMinutes % 60
         
         if hours == 0 {
             return "\(minutes) min"

@@ -37,7 +37,7 @@ enum TimelineItem: Identifiable {
         }
     }
     
-    var freetimeInternal: DateInterval? {
+    var freeTimeInterval: DateInterval? {
         
         guard case let .freeTime(start, end) = self else {
             return nil
