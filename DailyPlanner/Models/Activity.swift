@@ -14,7 +14,6 @@ struct Activity {
     var endTime: Date
     var category: ActivityCategory
     var note: String?
-    var isCompleted: Bool
     
     //    init
     init(
@@ -32,7 +31,6 @@ struct Activity {
         self.endTime = endTime
         self.category = category
         self.note = note
-        self.isCompleted = isCompleted
     }
     
     // MARK: - Computed Properties
@@ -58,7 +56,4 @@ struct Activity {
         startTime > date 
     }
     
-    mutating func markAsCompleted() {
-        isCompleted = true
-    }
 }

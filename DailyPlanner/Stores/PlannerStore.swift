@@ -5,24 +5,8 @@ import Observation
 final class PlannerStore {
     private(set) var activities: [Activity]
     
-    var completedCount: Int {
-        activities.filter{
-            $0.isCompleted
-        }.count
-    }
-    
-    var remainingCount: Int {
-        activities.count - completedCount
-    }
-    
-    var progress: Double {
-        guard !activities.isEmpty else {
-            return 0
-        }
+  
         
-        return Double(completedCount) / Double(activities.count)
-    }
-    
     init(activities: [Activity] = []) {
         self.activities = activities
     }
@@ -31,15 +15,6 @@ final class PlannerStore {
         activities.append(activity)
     }
     
-    func toggleCompletion(id: UUID) {
-        guard let index = activities.firstIndex(
-            where: {$0.id == id}
-        ) else {
-            return
-        }
-        
-        activities[index].isCompleted.toggle()
-    }
     
     func removeActivity(id: UUID){
         activities.removeAll{
@@ -57,6 +32,7 @@ final class PlannerStore {
             }
             .first
     }
+    
     
     func nextActivity(at date: Date) -> Activity? {
         activities
