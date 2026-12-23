@@ -9,6 +9,7 @@ struct AddActivityView: View {
     @State private var note = ""
     @State private var startTime: Date
     @State private var endTime: Date
+    @State private var category: ActivityCategory = .personal
     
     private let planningDate: Date
     
@@ -96,47 +97,39 @@ struct AddActivityView: View {
                             focusedField = .note
                         }
                     }
+                    
+                    
+                    Section("Time"){
                         
-                        Section("Note (optional)") {
-                            TextEditor(
-                                text: $note
-                            )
-                            .frame(minHeight: 100)
-                            .focused(
-                                $focusedField,
-                                equals: .note
-                            )
-                        }
-                        
-                        Section("Time"){
-                            DatePicker(
-                                "Starts",
-                                selection: $startTime,
-                                in:dayStart...dayEnd.addingTimeInterval(-60),
-                                displayedComponents: .hourAndMinute                            )
-                        }
+                        DatePicker(
+                            "Starts",
+                            selection: $startTime,
+                            in:dayStart...dayEnd.addingTimeInterval(-60),
+                            displayedComponents: .hourAndMinute
+                        )
                         .datePickerStyle(.compact)
                         .onChange(of: startTime) { oldValue, newValue in
-                            
-                            let previousDuration = endTime
-                                .timeIntervalSince(oldValue)
-                            
-                            let duration = previousDuration > 0
-                            ? previousDuration
-                            : 3600
-                            
-                            endTime = min(
-                                newValue.addingTimeInterval(duration),
-                                dayEnd
-                            )
-                        }
+                                
+                                let previousDuration = endTime
+                                    .timeIntervalSince(oldValue)
+                                
+                                let duration = previousDuration > 0
+                                ? previousDuration
+                                : 3600
+                                
+                                endTime = min(
+                                    newValue.addingTimeInterval(duration),
+                                    dayEnd
+                                )
+                            }
                         
                         DatePicker(
                             "Ends",
                             selection: $endTime,
                             in: dayStart.addingTimeInterval(60)...dayEnd,
                             displayedComponents: .hourAndMinute
-                        )
+                        )                    .datePickerStyle(.compact)
+                        
                         HStack {
                             
                             Text("Duration")
@@ -151,46 +144,86 @@ struct AddActivityView: View {
                                     : Color.red
                                 )
                         }
+                        
+                        
+                        
+                        
+                    }
+                    
+                    
+                    
+                    Section("Category"){
+                        
+                        Picker(
+                            "Category",
+                            selection: $category
+                        ){
+                            ForEach(ActivityCategory.allCases){ item in
+                                
+                                Label(
+                                    item.displayName,
+                                    systemImage: item.iconName
+                                )
+                                .tag(item)
+                                
+                            }
+                        }
+                        .pickerStyle(.menu)
+                    }
+                    
+                    Section("Note (optional)") {
+                        TextEditor(
+                            text: $note
+                        )
+                        .frame(minHeight: 100)
+                        .focused(
+                            $focusedField,
+                            equals: .note
+                        )
+                    }
+                    
+                    
+                    
+                }
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .navigationTitle("New activity")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                
+                ToolbarItem(
+                    placement: .cancellationAction
+                ) {
+                    
+                    Button("Cancel") {
+                        dismiss()
                     }
                 }
-                .scrollDismissesKeyboard(.interactively)
-                .navigationTitle("New activity")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
+                
+                ToolbarItem(
+                    placement: .confirmationAction
+                ) {
                     
-                    ToolbarItem(
-                        placement: .cancellationAction
-                    ) {
-                        
-                        Button("Cancel") {
-                            dismiss()
-                        }
+                    Button("Add") {
+                        // Implement in Part 6.6
                     }
-                    
-                    ToolbarItem(
-                        placement: .confirmationAction
-                    ) {
-                        
-                        Button("Add") {
-                            // Implement in Part 6.6
-                        }
-                        .disabled(true)
-                    }
+                    .disabled(true)
                 }
             }
         }
     }
+}
 
 
 #Preview("Default time") {
-
+    
     let date = Calendar.current.date(
         bySettingHour: 10,
         minute: 23,
         second: 0,
         of: Date()
     ) ?? Date()
-
+    
     AddActivityView(date: date)
 }
 

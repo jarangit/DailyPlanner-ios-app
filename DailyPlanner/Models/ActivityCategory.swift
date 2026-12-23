@@ -1,14 +1,14 @@
-//
-//  ActivityCategory.swift
-//  DailyPlanner
-//
-//  Created by Jaran Donchaaim on 15/12/2569 BE.
-//
 import Foundation
 
-enum ActivityCategory: String, CaseIterable{
+enum ActivityCategory: String, CaseIterable, Identifiable {
+    
     case work
     case personal
+    case health
+    
+    var id: String {
+        rawValue
+    }
     
     var displayName: String {
         switch self {
@@ -16,6 +16,8 @@ enum ActivityCategory: String, CaseIterable{
             return "Work"
         case .personal:
             return "Personal"
+        case .health:
+            return "Health"
             
         }
     }
@@ -26,6 +28,8 @@ enum ActivityCategory: String, CaseIterable{
             return "briefcase"
         case .personal:
             return "person"
+        case .health:
+            return "heart"
         }
     }
     
