@@ -215,7 +215,7 @@ struct AddActivityView: View {
                                 .foregroundStyle(
                                     durationMinutes > 0
                                     ? AppColors.textPrimary
-                                    : Color.red
+                                    : AppColors.error
                                 )
                         }
                         
