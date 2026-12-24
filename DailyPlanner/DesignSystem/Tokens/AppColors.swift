@@ -13,4 +13,6 @@ enum AppColors {
 
     static let textPrimary = Color.primary
     static let textSecondary = Color.secondary
+    
+    static let error = Color.red
 }

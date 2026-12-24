@@ -11,6 +11,8 @@ struct AddActivityView: View {
     @State private var endTime: Date
     @State private var category: ActivityCategory = .personal
     
+    @State private var hasEditedTitle = false
+    
     private let planningDate: Date
     
     init(date:Date = Date()){
@@ -78,12 +80,69 @@ struct AddActivityView: View {
         return "\(hours) hr \(minutes) min"
     }
     
+    // MARK: - Validation
+    
+    private var isTitleValid: Bool {
+        
+        ActivityValidation.isTitleValid(title)
+    }
+    
+    private var isTimeRangeValid: Bool {
+        
+        ActivityValidation.isTimeRangeValid(
+            start: startTime,
+            end: endTime
+        )
+    }
+    
+    private var isWithinPlanningWindow: Bool {
+        
+        ActivityValidation.isWithinPlanningWindow(
+            start: startTime,
+            end: endTime,
+            dayStart: dayStart,
+            dayEnd: dayEnd
+        )
+    }
+    
+    private var isFormValid: Bool {
+        
+        isTitleValid
+        && isTimeRangeValid
+        && isWithinPlanningWindow
+    }
+    
+    private var shouldShowTitleError: Bool {
+        
+        hasEditedTitle
+        && focusedField != .title
+        && !isTitleValid
+    }
+    
+    private var timeErrorMessage: String? {
+
+        guard endTime > startTime else {
+            return "End time must be after start time."
+        }
+
+        guard isTimeRangeValid else {
+            return "Activity must be at least 1 minute."
+        }
+
+        guard isWithinPlanningWindow else {
+            return "Choose a time between 08:00 and 23:00."
+        }
+
+        return nil
+    }
+    
     var body: some View {
         NavigationStack{
             VStack(spacing: AppSpacing.md) {
                 Form{
                     
-                    Section("Activity"){
+                    Section {
+
                         TextField(
                             "Activity name",
                             text: $title
@@ -96,10 +155,25 @@ struct AddActivityView: View {
                         .onSubmit {
                             focusedField = .note
                         }
+                        .onChange(of: title) {
+                            hasEditedTitle = true
+                        }
+
+                    } header: {
+
+                        Text("Activity")
+
+                    } footer: {
+
+                        if shouldShowTitleError {
+
+                            Text("Enter an activity name.")
+                                .foregroundStyle(AppColors.error)
+                        }
                     }
                     
                     
-                    Section("Time"){
+                    Section {
                         
                         DatePicker(
                             "Starts",
@@ -109,19 +183,19 @@ struct AddActivityView: View {
                         )
                         .datePickerStyle(.compact)
                         .onChange(of: startTime) { oldValue, newValue in
-                                
-                                let previousDuration = endTime
-                                    .timeIntervalSince(oldValue)
-                                
-                                let duration = previousDuration > 0
-                                ? previousDuration
-                                : 3600
-                                
-                                endTime = min(
-                                    newValue.addingTimeInterval(duration),
-                                    dayEnd
-                                )
-                            }
+                            
+                            let previousDuration = endTime
+                                .timeIntervalSince(oldValue)
+                            
+                            let duration = previousDuration > 0
+                            ? previousDuration
+                            : 3600
+                            
+                            endTime = min(
+                                newValue.addingTimeInterval(duration),
+                                dayEnd
+                            )
+                        }
                         
                         DatePicker(
                             "Ends",
@@ -145,11 +219,18 @@ struct AddActivityView: View {
                                 )
                         }
                         
+                    } header: {
                         
+                        Text("Time")
                         
+                    } footer: {
                         
+                        if let timeErrorMessage {
+
+                            Text(timeErrorMessage)
+                                .foregroundStyle(AppColors.error)
+                        }
                     }
-                    
                     
                     
                     Section("Category"){
@@ -205,9 +286,14 @@ struct AddActivityView: View {
                 ) {
                     
                     Button("Add") {
-                        // Implement in Part 6.6
+                        guard isFormValid else {
+                            print("Valid form not pass")
+                            return
+                        }
+                        
+                        print("Validtion passed")
                     }
-                    .disabled(true)
+                    .disabled(!isFormValid)
                 }
             }
         }

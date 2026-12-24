@@ -1,10 +1,3 @@
-//
-//  Activity.swift
-//  DailyPlanner
-//
-//  Created by Jaran Donchaaim on 15/12/2569 BE.
-//
-
 import Foundation
 
 struct Activity {
@@ -38,7 +31,12 @@ struct Activity {
     }
     
     var isValid: Bool {
-        !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && endTime > startTime
+        
+        ActivityValidation.isTitleValid(title)
+        && ActivityValidation.isTimeRangeValid(
+            start: startTime,
+            end: endTime
+        )
         
     }
     
@@ -52,7 +50,7 @@ struct Activity {
     
     func isUpcoming(at date: Date) -> Bool {
         isValid &&
-        startTime > date 
+        startTime > date
     }
     
 }
