@@ -147,16 +147,16 @@ struct AddActivityView: View {
     
     private var normalizedNote: String? {
         
-        let trimedNote = note.trimmingCharacters(
+        let trimmedNote = note.trimmingCharacters(
             in: .whitespacesAndNewlines
         )
         
-        return trimedNote.isEmpty ? nil : trimedNote
+        return trimmedNote.isEmpty ? nil : trimmedNote
     }
     
     //    Mark: Actions
     
-    private func createActiviry() {
+    private func createActivity() {
         
         guard isFormValid else {
             return
@@ -329,7 +329,7 @@ struct AddActivityView: View {
                     
                     Button(
                         "Add",
-                        action: createActiviry
+                        action: createActivity
                     )
                     .disabled(!isFormValid)
                 }

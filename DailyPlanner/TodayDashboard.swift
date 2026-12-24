@@ -12,7 +12,7 @@ struct TodayDashboard: View {
     @Environment(PlannerStore.self)
     private var store
     
-    @State private var isShowingAddAcivity = false
+    @State private var isShowingAddActivity = false
     
     let now: Date
     
@@ -81,7 +81,7 @@ struct TodayDashboard: View {
                     TodayHeader(
                         date: now,
                         onAdd: {
-                            isShowingAddAcivity = true
+                            isShowingAddActivity = true
                         }
                     )
                     
@@ -116,8 +116,7 @@ struct TodayDashboard: View {
             }
         }
         .sheet(
-            isPresented: $isShowingAddAcivity
-        ){
+            isPresented: $isShowingAddActivity        ){
             AddActivityView(
                 date:now
             )
