@@ -220,3 +220,17 @@ private enum TodayDashboardPreviewData {
     )
     .preferredColorScheme(.dark)
 }
+
+#Preview("Create activity flow") {
+
+    let date = TodayDashboardPreviewData.date(
+        hour: 15,
+        minute: 30
+    )
+
+    TodayDashboardPreviewData.dashboard(
+        at: date,
+        activities: ActivitySampleData
+            .makeActivities(for: date)
+    )
+}

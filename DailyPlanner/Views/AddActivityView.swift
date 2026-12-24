@@ -5,6 +5,9 @@ struct AddActivityView: View {
     @Environment(\.dismiss)
     private var dismiss
     
+    @Environment(PlannerStore.self)
+    private var store
+    
     @State private var title = ""
     @State private var note = ""
     @State private var startTime: Date
@@ -12,6 +15,7 @@ struct AddActivityView: View {
     @State private var category: ActivityCategory = .personal
     
     @State private var hasEditedTitle = false
+    @State private var isShowingSaveError = false
     
     private let planningDate: Date
     
@@ -120,20 +124,58 @@ struct AddActivityView: View {
     }
     
     private var timeErrorMessage: String? {
-
+        
         guard endTime > startTime else {
             return "End time must be after start time."
         }
-
+        
         guard isTimeRangeValid else {
             return "Activity must be at least 1 minute."
         }
-
+        
         guard isWithinPlanningWindow else {
             return "Choose a time between 08:00 and 23:00."
         }
-
+        
         return nil
+    }
+    
+    private var normalizedTitle: String {
+        
+        ActivityValidation.normalizedTitle(title)
+    }
+    
+    private var normalizedNote: String? {
+        
+        let trimedNote = note.trimmingCharacters(
+            in: .whitespacesAndNewlines
+        )
+        
+        return trimedNote.isEmpty ? nil : trimedNote
+    }
+    
+    //    Mark: Actions
+    
+    private func createActiviry() {
+        
+        guard isFormValid else {
+            return
+        }
+        
+        let activity = Activity(
+            title: normalizedTitle,
+            startTime: startTime,
+            endTime: endTime,
+            category: category,
+            note: normalizedNote
+        )
+        
+        guard store.addActivity(activity) else {
+            isShowingSaveError = true
+            return
+        }
+        
+        dismiss()
     }
     
     var body: some View {
@@ -142,7 +184,7 @@ struct AddActivityView: View {
                 Form{
                     
                     Section {
-
+                        
                         TextField(
                             "Activity name",
                             text: $title
@@ -158,15 +200,15 @@ struct AddActivityView: View {
                         .onChange(of: title) {
                             hasEditedTitle = true
                         }
-
+                        
                     } header: {
-
+                        
                         Text("Activity")
-
+                        
                     } footer: {
-
+                        
                         if shouldShowTitleError {
-
+                            
                             Text("Enter an activity name.")
                                 .foregroundStyle(AppColors.error)
                         }
@@ -226,7 +268,7 @@ struct AddActivityView: View {
                     } footer: {
                         
                         if let timeErrorMessage {
-
+                            
                             Text(timeErrorMessage)
                                 .foregroundStyle(AppColors.error)
                         }
@@ -285,17 +327,23 @@ struct AddActivityView: View {
                     placement: .confirmationAction
                 ) {
                     
-                    Button("Add") {
-                        guard isFormValid else {
-                            print("Valid form not pass")
-                            return
-                        }
-                        
-                        print("Validtion passed")
-                    }
+                    Button(
+                        "Add",
+                        action: createActiviry
+                    )
                     .disabled(!isFormValid)
                 }
             }
+            
+            
+        }
+        .alert(
+            "Couldn't add activity",
+            isPresented: $isShowingSaveError
+        ){
+            Button("OK", role: .cancel){}
+        } message: {
+            Text("Please check your activity details and try again.")
         }
     }
 }
@@ -311,10 +359,16 @@ struct AddActivityView: View {
     ) ?? Date()
     
     AddActivityView(date: date)
+        .environment(
+            PlannerStore(activities: [])
+        )
 }
 
 #Preview("Dark mode") {
     
     AddActivityView()
+        .environment(
+            PlannerStore(activities: [])
+        )
         .preferredColorScheme(.dark)
 }

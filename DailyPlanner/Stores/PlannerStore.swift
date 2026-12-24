@@ -5,14 +5,27 @@ import Observation
 final class PlannerStore {
     private(set) var activities: [Activity]
     
-  
-        
+    
+    
     init(activities: [Activity] = []) {
         self.activities = activities
     }
     
-    func addActivity(_ activity: Activity){
+    func addActivity(_ activity: Activity) -> Bool{
+        
+        guard activity.isValid else {
+            return false
+        }
+        
+        guard !activities.contains(where: {
+            $0.id == activity.id
+        }) else {
+            return false
+        }
+        
         activities.append(activity)
+        
+        return true
     }
     
     
