@@ -11,6 +11,27 @@ final class PlannerStore {
         self.activities = activities
     }
     
+    func conflictingActivity(
+        start: Date,
+        end: Date,
+        excludingID: UUID? = nil
+    ) -> Activity? {
+        
+        activities.first { activity in
+            
+            guard activity.id != excludingID else {
+                return false
+            }
+            
+            return ActivityValidation.overlaps(
+                start: start,
+                end: end,
+                otherStart: activity.startTime,
+                otherEnd: activity.endTime
+            )
+        }
+    }
+    
     @discardableResult
     func addActivity(_ activity: Activity) -> Bool{
         
@@ -21,6 +42,13 @@ final class PlannerStore {
         guard !activities.contains(where: {
             $0.id == activity.id
         }) else {
+            return false
+        }
+        
+        guard conflictingActivity(
+            start: activity.startTime,
+            end: activity.endTime
+        ) == nil else {
             return false
         }
         
@@ -81,6 +109,14 @@ final class PlannerStore {
         ) else {
             return false
         }
+        
+        guard conflictingActivity(
+                start: activity.startTime,
+                end: activity.endTime,
+                excludingID: activity.id
+            ) == nil else {
+                return false
+            }
         
         activities[index] = activity
         

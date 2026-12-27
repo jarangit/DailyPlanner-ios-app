@@ -151,6 +151,7 @@ struct ActivityFormView: View {
         isTitleValid
         && isTimeRangeValid
         && isWithinPlanningWindow
+        && conflictingActivity == nil
     }
     
     private var shouldShowTitleError: Bool {
@@ -161,22 +162,36 @@ struct ActivityFormView: View {
     }
     
     private var timeErrorMessage: String? {
-        
+
         guard endTime > startTime else {
             return "End time must be after start time."
         }
-        
+
         guard isTimeRangeValid else {
             return "Activity must be at least 1 minute."
         }
-        
+
         guard isWithinPlanningWindow else {
             return "Choose a time between 08:00 and 23:00."
         }
-        
+
+        if let activity = conflictingActivity {
+
+            let start = activity.startTime.formatted(
+                .dateTime.hour().minute()
+            )
+
+            let end = activity.endTime.formatted(
+                .dateTime.hour().minute()
+            )
+
+            return """
+            This time overlaps with \(activity.title) (\(start)–\(end)).
+            """
+        }
+
         return nil
     }
-    
     private var normalizedTitle: String {
         
         ActivityValidation.normalizedTitle(title)
@@ -234,7 +249,7 @@ struct ActivityFormView: View {
         dismiss()
     }
     
-    private func deleletActivity(){
+    private func deleteActivity(){
         
         guard let activity = mode.editingActivity else {
             return
@@ -246,6 +261,20 @@ struct ActivityFormView: View {
         }
         
         dismiss()
+    }
+    
+    private var conflictingActivity: Activity? {
+        
+        guard isTimeRangeValid,
+              isWithinPlanningWindow else {
+            return nil
+        }
+        
+        return store.conflictingActivity(
+            start: startTime,
+            end: endTime,
+            excludingID: mode.editingActivity?.id
+        )
     }
     
     var body: some View {
@@ -381,7 +410,7 @@ struct ActivityFormView: View {
                             Button(role: .destructive){
                                 isShowingDeleteConfirmation = true
                             } label: {
-                                Text("Delete actibity")
+                                Text("Delete activity")
                                     .frame(maxWidth: .infinity)
                             }
                         }
@@ -433,7 +462,7 @@ struct ActivityFormView: View {
             )
         }
         .confirmationDialog(
-            "Delete activity ?",
+            "Delete activity?",
             isPresented: $isShowingDeleteConfirmation,
             titleVisibility: .visible
         ){
@@ -441,7 +470,7 @@ struct ActivityFormView: View {
                 "Delete activity",
                 role: .destructive
             ){
-                deleletActivity()
+                deleteActivity()
             }
             
             Button(
@@ -505,4 +534,28 @@ struct ActivityFormView: View {
         mode: .create(date: Date())
     )
     .environment(PlannerStore())
+}
+
+#Preview("Schedule conflict") {
+
+    let date = Calendar.current.date(
+        bySettingHour: 10,
+        minute: 0,
+        second: 0,
+        of: Date()
+    )!
+
+    let activity = Activity(
+        title: "Team meeting",
+        startTime: date,
+        endTime: date.addingTimeInterval(3600),
+        category: .work
+    )
+
+    ActivityFormView(
+        mode: .create(date: date)
+    )
+    .environment(
+        PlannerStore(activities: [activity])
+    )
 }

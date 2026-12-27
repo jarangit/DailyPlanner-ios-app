@@ -47,6 +47,22 @@ enum ActivityValidation {
         
     }
     
+    static func overlaps(
+        start: Date,
+        end: Date,
+        otherStart: Date,
+        otherEnd: Date
+    ) -> Bool {
+        
+        guard start < end ,
+              otherStart < otherEnd else {
+            return false
+        }
+        
+        return start < otherEnd &&
+        otherStart < end
+    }
+    
     
     
 }

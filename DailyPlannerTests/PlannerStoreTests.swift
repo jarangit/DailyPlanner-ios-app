@@ -275,4 +275,109 @@ struct PlannerStoreTests {
             store.nextActivity(at: now)?.id == second.id
         )
     }
+    
+    @Test
+    func rejectsOverlappingActivity() {
+
+        let existing = makeActivity()
+
+        let store = PlannerStore(
+            activities: [existing]
+        )
+
+        let overlapping = makeActivity(
+            title: "New activity",
+            start: existing.startTime
+                .addingTimeInterval(1800)
+        )
+
+        let result = store.addActivity(overlapping)
+
+        #expect(!result)
+        #expect(store.activities.count == 1)
+        #expect(store.activities.first?.id == existing.id)
+    }
+    
+    @Test
+    func allowsAdjacentActivity() {
+
+        let existing = makeActivity()
+
+        let store = PlannerStore(
+            activities: [existing]
+        )
+
+        let adjacent = makeActivity(
+            title: "Next activity",
+            start: existing.endTime
+        )
+
+        let result = store.addActivity(adjacent)
+
+        #expect(result)
+        #expect(store.activities.count == 2)
+    }
+    
+    @Test
+    func excludesOriginalActivityWhenUpdating() {
+
+        let original = makeActivity()
+
+        let store = PlannerStore(
+            activities: [original]
+        )
+
+        var updated = original
+
+        updated.title = "Updated activity"
+
+        let result = store.updateActivity(updated)
+
+        #expect(result)
+        #expect(store.activities.count == 1)
+
+        #expect(
+            store.activities.first?.title
+                == "Updated activity"
+        )
+    }
+    
+    @Test
+    func rejectsOverlappingUpdate() {
+
+        let first = makeActivity(
+            title: "Team meeting"
+        )
+
+        let second = makeActivity(
+            title: "Learn Swift",
+            start: first.endTime
+        )
+
+        let store = PlannerStore(
+            activities: [first, second]
+        )
+
+        var updated = second
+
+        updated.startTime = first.startTime
+            .addingTimeInterval(1800)
+
+        let result = store.updateActivity(updated)
+
+        #expect(!result)
+        #expect(store.activities.count == 2)
+
+        let unchanged = store.activities.first {
+            $0.id == second.id
+        }
+
+        #expect(
+            unchanged?.startTime == second.startTime
+        )
+
+        #expect(
+            unchanged?.endTime == second.endTime
+        )
+    }
 }

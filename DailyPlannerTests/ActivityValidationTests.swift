@@ -89,4 +89,38 @@ struct ActivityValidationTests {
             )
         )
     }
+    
+    @Test(arguments: [
+        [0, 60, 60, 120, 0],
+        [0, 60, 90, 120, 0],
+        [0, 60, 30, 90, 1],
+        [0, 60, 15, 45, 1],
+        [15, 45, 0, 60, 1],
+        [0, 60, 0, 60, 1],
+        [60, 120, 0, 60, 0],
+        [0, 0, 0, 60, 0],
+        [60, 0, 0, 120, 0]
+    ])
+    func detectsTimeOverlap(values: [Int]) {
+
+        let base = Date(timeIntervalSince1970: 0)
+
+        func time(_ minutes: Int) -> Date {
+
+            base.addingTimeInterval(
+                TimeInterval(minutes * 60)
+            )
+        }
+
+        let result = ActivityValidation.overlaps(
+            start: time(values[0]),
+            end: time(values[1]),
+            otherStart: time(values[2]),
+            otherEnd: time(values[3])
+        )
+
+        let expected = values[4] == 1
+
+        #expect(result == expected)
+    }
 }
