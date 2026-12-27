@@ -11,6 +11,7 @@ final class PlannerStore {
         self.activities = activities
     }
     
+    @discardableResult
     func addActivity(_ activity: Activity) -> Bool{
         
         guard activity.isValid else {
@@ -29,10 +30,16 @@ final class PlannerStore {
     }
     
     
-    func removeActivity(id: UUID){
+    @discardableResult
+    func removeActivity(id: UUID) -> Bool{
+        
+        let previousCount = activities.count
+        
         activities.removeAll{
             $0.id == id
         }
+        
+        return activities.count < previousCount
     }
     
     func currentActivity(at date: Date) -> Activity?{

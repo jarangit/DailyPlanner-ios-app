@@ -16,6 +16,8 @@ struct ActivityFormView: View {
     
     @State private var hasEditedTitle = false
     @State private var isShowingSaveError = false
+    @State private var isShowingDeleteConfirmation = false
+    @State private var isShowingDeleteError = false
     
     private let planningDate: Date
     private let mode: ActivityFormMode
@@ -232,6 +234,20 @@ struct ActivityFormView: View {
         dismiss()
     }
     
+    private func deleletActivity(){
+        
+        guard let activity = mode.editingActivity else {
+            return
+        }
+        
+        guard store.removeActivity(id: activity.id) else {
+            isShowingDeleteError = true
+            return
+        }
+        
+        dismiss()
+    }
+    
     var body: some View {
         NavigationStack{
             VStack(spacing: AppSpacing.md) {
@@ -359,6 +375,18 @@ struct ActivityFormView: View {
                         )
                     }
                     
+                    if mode.editingActivity != nil {
+                        
+                        Section{
+                            Button(role: .destructive){
+                                isShowingDeleteConfirmation = true
+                            } label: {
+                                Text("Delete actibity")
+                                    .frame(maxWidth: .infinity)
+                            }
+                        }
+                    }
+                    
                     
                     
                 }
@@ -395,24 +423,60 @@ struct ActivityFormView: View {
             "Couldn't save activity",
             isPresented: $isShowingSaveError
         ) {
+            
+            Button("OK", role: .cancel) {}
+            
+        } message: {
+            
+            Text(
+                "Please check your activity details and try again."
+            )
+        }
+        .confirmationDialog(
+            "Delete activity ?",
+            isPresented: $isShowingDeleteConfirmation,
+            titleVisibility: .visible
+        ){
+            Button(
+                "Delete activity",
+                role: .destructive
+            ){
+                deleletActivity()
+            }
+            
+            Button(
+                "Cancel",
+                role: .cancel
+            ){}
+        } message: {
+            
+            if let activity = mode.editingActivity {
+                
+                Text(
+                    "“\(activity.title)” will be removed from your day."
+                )
+            }
+        }
+        .alert(
+            "Couldn't delete activity",
+            isPresented: $isShowingDeleteError
+        ) {
 
             Button("OK", role: .cancel) {}
 
         } message: {
 
-            Text(
-                "Please check your activity details and try again."
-            )
+            Text("This activity is no longer available.")
         }
     }
 }
 
 
 #Preview("Edit activity") {
-
+    
     let activity = ActivitySampleData
         .makeActivities()[0]
-
+    
     ActivityFormView(
         mode: .edit(activity: activity)
     )
@@ -422,10 +486,10 @@ struct ActivityFormView: View {
 }
 
 #Preview("Edit - Dark mode") {
-
+    
     let activity = ActivitySampleData
         .makeActivities()[0]
-
+    
     ActivityFormView(
         mode: .edit(activity: activity)
     )
@@ -433,4 +497,12 @@ struct ActivityFormView: View {
         PlannerStore(activities: [activity])
     )
     .preferredColorScheme(.dark)
+}
+
+#Preview("Create activity") {
+
+    ActivityFormView(
+        mode: .create(date: Date())
+    )
+    .environment(PlannerStore())
 }

@@ -22,4 +22,13 @@ enum ActivityFormMode {
             return "Save"
         }
     }
+    
+    var editingActivity: Activity? {
+        
+        guard case let .edit(activity) = self else {
+            return nil
+        }
+        
+        return activity
+    }
 }

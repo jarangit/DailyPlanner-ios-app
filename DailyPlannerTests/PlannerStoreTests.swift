@@ -184,4 +184,95 @@ struct PlannerStoreTests {
             store.activities.first?.title == original.title
         )
     }
+    
+    @Test
+    func removesOnlySelectedActivity() {
+
+        let first = makeActivity(
+            title: "Learn Swift"
+        )
+
+        let second = makeActivity(
+            title: "Learn Swift"
+        )
+
+        let store = PlannerStore(
+            activities: [first, second]
+        )
+
+        let result = store.removeActivity(
+            id: first.id
+        )
+
+        #expect(result)
+
+        #expect(store.activities.count == 1)
+
+        #expect(
+            store.activities.first?.id == second.id
+        )
+    }
+    
+    @Test
+    func rejectsRemovingUnknownActivity() {
+
+        let activity = makeActivity()
+
+        let store = PlannerStore(
+            activities: [activity]
+        )
+
+        let result = store.removeActivity(
+            id: UUID()
+        )
+
+        #expect(!result)
+
+        #expect(store.activities.count == 1)
+
+        #expect(
+            store.activities.first?.id == activity.id
+        )
+    }
+    
+    @Test
+    func updatesNextActivityAfterDeleting() {
+
+        let now = Calendar.current.date(
+            from: DateComponents(
+                year: 2026,
+                month: 1,
+                day: 1,
+                hour: 10
+            )
+        )!
+
+        let first = makeActivity(
+            title: "Learn Swift",
+            start: now.addingTimeInterval(1800)
+        )
+
+        let second = makeActivity(
+            title: "Exercise",
+            start: now.addingTimeInterval(7200)
+        )
+
+        let store = PlannerStore(
+            activities: [first, second]
+        )
+
+        #expect(
+            store.nextActivity(at: now)?.id == first.id
+        )
+
+        let result = store.removeActivity(
+            id: first.id
+        )
+
+        #expect(result)
+
+        #expect(
+            store.nextActivity(at: now)?.id == second.id
+        )
+    }
 }
