@@ -62,5 +62,23 @@ final class PlannerStore {
             .first
     }
     
+    @discardableResult
+    func updateActivity(_ activity: Activity) -> Bool {
+        
+        guard activity.isValid else {
+            return false
+        }
+        
+        guard let index = activities.firstIndex(
+            where: {$0.id == activity.id}
+        ) else {
+            return false
+        }
+        
+        activities[index] = activity
+        
+        return true
+    }
+    
     
 }

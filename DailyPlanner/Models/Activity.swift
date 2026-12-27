@@ -1,6 +1,6 @@
 import Foundation
 
-struct Activity {
+struct Activity: Identifiable{
     let id: UUID
     var title: String
     var startTime: Date

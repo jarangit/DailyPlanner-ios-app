@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct AddActivityView: View {
+struct ActivityFormView: View {
     
     @Environment(\.dismiss)
     private var dismiss
@@ -18,16 +18,51 @@ struct AddActivityView: View {
     @State private var isShowingSaveError = false
     
     private let planningDate: Date
+    private let mode: ActivityFormMode
     
-    init(date:Date = Date()){
+    init(mode: ActivityFormMode){
         
-        self.planningDate = date
+        self.mode = mode
         
-        let defaults = ActivityTimeDefaults.make(for: date)
-        
-        _startTime = State(initialValue: defaults.start)
-        _endTime = State(initialValue: defaults.end)
-        
+        switch mode {
+        case .create(let date):
+            self.planningDate = date
+            
+            let defaults = ActivityTimeDefaults.make(for: date)
+            _title = State(initialValue: "")
+            _note = State(initialValue: "")
+            _category = State(initialValue: .personal)
+            
+            _startTime = State(
+                initialValue: defaults.start
+            )
+            
+            _endTime = State(
+                initialValue: defaults.end
+            )
+        case .edit(activity: let activity):
+            self.planningDate = activity.startTime
+            
+            _title = State(
+                initialValue: activity.title
+            )
+            
+            _note = State(
+                initialValue: activity.note ?? ""
+            )
+            
+            _category = State(
+                initialValue: activity.category
+            )
+            
+            _startTime = State(
+                initialValue: activity.startTime
+            )
+            
+            _endTime = State(
+                initialValue: activity.endTime
+            )
+        }
     }
     
     private enum Field: Hashable {
@@ -156,21 +191,40 @@ struct AddActivityView: View {
     
     //    Mark: Actions
     
-    private func createActivity() {
+    private func saveActivity(){
         
         guard isFormValid else {
             return
         }
         
-        let activity = Activity(
-            title: normalizedTitle,
-            startTime: startTime,
-            endTime: endTime,
-            category: category,
-            note: normalizedNote
-        )
+        let success: Bool
         
-        guard store.addActivity(activity) else {
+        switch mode {
+            
+        case .create:
+            let activity = Activity(
+                title: normalizedTitle,
+                startTime: startTime,
+                endTime: endTime,
+                category: category,
+                note: normalizedNote
+            )
+            
+            success = store.addActivity(activity)
+        case .edit(let originalActivity):
+            
+            let activity = Activity(
+                id: originalActivity.id,
+                title: normalizedTitle,
+                startTime: startTime,
+                endTime: endTime,
+                category: category,
+                note: normalizedNote
+            )
+            
+            success = store.updateActivity(activity)
+        }
+        guard success else {
             isShowingSaveError = true
             return
         }
@@ -310,7 +364,7 @@ struct AddActivityView: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle("New activity")
+            .navigationTitle(mode.navigationTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 
@@ -328,8 +382,8 @@ struct AddActivityView: View {
                 ) {
                     
                     Button(
-                        "Add",
-                        action: createActivity
+                        mode.actionTitle,
+                        action: saveActivity
                     )
                     .disabled(!isFormValid)
                 }
@@ -338,37 +392,45 @@ struct AddActivityView: View {
             
         }
         .alert(
-            "Couldn't add activity",
+            "Couldn't save activity",
             isPresented: $isShowingSaveError
-        ){
-            Button("OK", role: .cancel){}
+        ) {
+
+            Button("OK", role: .cancel) {}
+
         } message: {
-            Text("Please check your activity details and try again.")
+
+            Text(
+                "Please check your activity details and try again."
+            )
         }
     }
 }
 
 
-#Preview("Default time") {
-    
-    let date = Calendar.current.date(
-        bySettingHour: 10,
-        minute: 23,
-        second: 0,
-        of: Date()
-    ) ?? Date()
-    
-    AddActivityView(date: date)
-        .environment(
-            PlannerStore(activities: [])
-        )
+#Preview("Edit activity") {
+
+    let activity = ActivitySampleData
+        .makeActivities()[0]
+
+    ActivityFormView(
+        mode: .edit(activity: activity)
+    )
+    .environment(
+        PlannerStore(activities: [activity])
+    )
 }
 
-#Preview("Dark mode") {
-    
-    AddActivityView()
-        .environment(
-            PlannerStore(activities: [])
-        )
-        .preferredColorScheme(.dark)
+#Preview("Edit - Dark mode") {
+
+    let activity = ActivitySampleData
+        .makeActivities()[0]
+
+    ActivityFormView(
+        mode: .edit(activity: activity)
+    )
+    .environment(
+        PlannerStore(activities: [activity])
+    )
+    .preferredColorScheme(.dark)
 }

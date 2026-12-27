@@ -1,10 +1,3 @@
-//
-//  ContentView.swift
-//  DailyPlanner
-//
-//  Created by Jaran Donchaaim on 15/12/2569 BE.
-//
-
 import SwiftUI
 
 struct TodayDashboard: View {
@@ -13,6 +6,8 @@ struct TodayDashboard: View {
     private var store
     
     @State private var isShowingAddActivity = false
+    
+    @State private var selectedActivity: Activity?
     
     let now: Date
     
@@ -107,7 +102,10 @@ struct TodayDashboard: View {
                     //                    timeline
                     DailyTimelineView(
                         items: items,
-                        now: now
+                        now: now,
+                        onActivityTap:  { activity in
+                            selectedActivity = activity
+                        }
                     )
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -116,12 +114,21 @@ struct TodayDashboard: View {
             }
         }
         .sheet(
-            isPresented: $isShowingAddActivity        ){
-            AddActivityView(
-                date:now
+            isPresented: $isShowingAddActivity
+        ) {
+
+            ActivityFormView(
+                mode: .create(date: now)
             )
         }
-    }
+        .sheet(
+            item: $selectedActivity
+        ) { activity in
+
+            ActivityFormView(
+                mode: .edit(activity: activity)
+            )
+        }    }
 }
 
 private enum TodayDashboardPreviewData {
@@ -182,23 +189,23 @@ private enum TodayDashboardPreviewData {
     )
 }
 #Preview("Empty schedule") {
-
+    
     let date = TodayDashboardPreviewData.date(
         hour: 9,
         minute: 30
     )
-
+    
     TodayDashboardPreviewData.dashboard(
         at: date,
         activities: []
     )
 }
 #Preview("End of day") {
-
+    
     let date = TodayDashboardPreviewData.date(
         hour: 23
     )
-
+    
     TodayDashboardPreviewData.dashboard(
         at: date,
         activities: ActivitySampleData
@@ -206,12 +213,12 @@ private enum TodayDashboardPreviewData {
     )
 }
 #Preview("Dark mode") {
-
+    
     let date = TodayDashboardPreviewData.date(
         hour: 10,
         minute: 30
     )
-
+    
     TodayDashboardPreviewData.dashboard(
         at: date,
         activities: ActivitySampleData
@@ -221,12 +228,12 @@ private enum TodayDashboardPreviewData {
 }
 
 #Preview("Create activity flow") {
-
+    
     let date = TodayDashboardPreviewData.date(
         hour: 15,
         minute: 30
     )
-
+    
     TodayDashboardPreviewData.dashboard(
         at: date,
         activities: ActivitySampleData

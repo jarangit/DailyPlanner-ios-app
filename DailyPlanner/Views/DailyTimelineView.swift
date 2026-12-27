@@ -5,6 +5,18 @@ struct DailyTimelineView: View {
     
     let items: [TimelineItem]
     let now: Date
+    let onActivityTap: (Activity) -> Void
+    
+    init(
+        items: [TimelineItem],
+        now: Date,
+        onActivityTap: @escaping (Activity) -> Void = { _ in }
+    ) {
+
+        self.items = items
+        self.now = now
+        self.onActivityTap = onActivityTap
+    }
     
     var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.timelineContentSpacing) {
@@ -31,10 +43,17 @@ struct DailyTimelineView: View {
                         switch item {
                             
                         case .activity(let activity):
-                            TimelineRow(
-                                activity: activity,
-                                status: status
-                            )
+                            Button {
+                                onActivityTap(activity)
+                            } label: {
+                                TimelineRow(
+                                    activity: activity,
+                                    status: status
+                                )
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityHint("Edit activity")
                             
                         case .freeTime(let start, let end):
                             FreeTimeRow(

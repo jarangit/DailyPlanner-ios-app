@@ -69,10 +69,15 @@ struct PlannerStoreTests {
     @Test
     func updatesNextActivityAfterAdding() {
 
-        let now = Date(
-            timeIntervalSince1970: 3600
-        )
-
+        let now = Calendar.current.date(
+            from: DateComponents(
+                year: 2026,
+                month: 1,
+                day: 1,
+                hour: 10
+            )
+        )!
+        
         let laterActivity = makeActivity(
             title: "Exercise",
             start: now.addingTimeInterval(7200)
@@ -97,6 +102,86 @@ struct PlannerStoreTests {
         #expect(
             store.nextActivity(at: now)?.id
                 == newActivity.id
+        )
+    }
+    @Test
+    func updatesExistingActivity() {
+
+        let original = makeActivity()
+
+        let store = PlannerStore(
+            activities: [original]
+        )
+
+        var updated = original
+
+        updated.title = "Study SwiftUI"
+
+        updated.endTime = original.endTime
+            .addingTimeInterval(1800)
+
+        let result = store.updateActivity(updated)
+
+        #expect(result)
+        #expect(store.activities.count == 1)
+
+        #expect(
+            store.activities.first?.id == original.id
+        )
+
+        #expect(
+            store.activities.first?.title == "Study SwiftUI"
+        )
+
+        #expect(
+            store.activities.first?.durationMinutes == 90
+        )
+    }
+    
+    @Test
+    func rejectsUnknownActivityID() {
+
+        let original = makeActivity()
+
+        let store = PlannerStore(
+            activities: [original]
+        )
+
+        let unknownActivity = makeActivity(
+            title: "Unknown activity"
+        )
+
+        let result = store.updateActivity(
+            unknownActivity
+        )
+
+        #expect(!result)
+        #expect(store.activities.count == 1)
+
+        #expect(
+            store.activities.first?.id == original.id
+        )
+    }
+    
+    @Test
+    func rejectsInvalidActivityUpdate() {
+
+        let original = makeActivity()
+
+        let store = PlannerStore(
+            activities: [original]
+        )
+
+        var updated = original
+
+        updated.title = "   "
+
+        let result = store.updateActivity(updated)
+
+        #expect(!result)
+
+        #expect(
+            store.activities.first?.title == original.title
         )
     }
 }
