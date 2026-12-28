@@ -9,7 +9,7 @@ struct ActivityFormView: View {
     private var store
     
     @State private var draft: ActivityDraft
-    @State private var initailDraft: ActivityDraft
+    @State private var initialDraft: ActivityDraft
     
     @State private var hasEditedTitle = false
     @State private var isShowingSaveError = false
@@ -21,7 +21,7 @@ struct ActivityFormView: View {
     private let mode: ActivityFormMode
     
     private var hasUnsavedChanges: Bool {
-        draft != initailDraft
+        draft != initialDraft
     }
     
     init(mode: ActivityFormMode){
@@ -42,7 +42,7 @@ struct ActivityFormView: View {
         
         _draft = State(initialValue: initial)
         
-        _initailDraft = State(initialValue: initial)
+        _initialDraft = State(initialValue: initial)
     }
     
     private func cancelEditing() {
@@ -273,6 +273,89 @@ struct ActivityFormView: View {
             }
         }
     }
+
+    private var timeSection: some View {
+        Section {
+            DatePicker(
+                "Starts",
+                selection: $draft.startTime,
+                in: dayStart...dayEnd.addingTimeInterval(-60),
+                displayedComponents: .hourAndMinute
+            )
+            .datePickerStyle(.compact)
+            .onChange(of: draft.startTime) { oldValue, newValue in
+                let previousDuration = draft.endTime
+                    .timeIntervalSince(oldValue)
+
+                let duration = previousDuration >= 60
+                    ? previousDuration
+                    : 3600
+
+                draft.endTime = min(
+                    newValue.addingTimeInterval(duration),
+                    dayEnd
+                )
+            }
+
+            DatePicker(
+                "Ends",
+                selection: $draft.endTime,
+                in: dayStart.addingTimeInterval(60)...dayEnd,
+                displayedComponents: .hourAndMinute
+            )
+            .datePickerStyle(.compact)
+
+            HStack {
+                Text("Duration")
+                    .foregroundStyle(AppColors.textSecondary)
+
+                Spacer()
+
+                Text(durationText)
+                    .foregroundStyle(
+                        durationMinutes > 0
+                            ? AppColors.textPrimary
+                            : AppColors.error
+                    )
+            }
+        } header: {
+            Text("Time")
+        } footer: {
+            if let timeErrorMessage {
+                Text(timeErrorMessage)
+                    .foregroundStyle(AppColors.error)
+            }
+        }
+    }
+
+    private var categorySection: some View {
+        Section("Category") {
+            Picker(
+                "Category",
+                selection: $draft.category
+            ) {
+                ForEach(ActivityCategory.allCases) { item in
+                    Label(
+                        item.displayName,
+                        systemImage: item.iconName
+                    )
+                    .tag(item)
+                }
+            }
+            .pickerStyle(.menu)
+        }
+    }
+
+    private var noteSection: some View {
+        Section("Note (optional)") {
+            TextEditor(text: $draft.note)
+                .frame(minHeight: 100)
+                .focused(
+                    $focusedField,
+                    equals: .note
+                )
+        }
+    }
     
     @ViewBuilder
     private var deleteSection: some View {
@@ -297,105 +380,12 @@ struct ActivityFormView: View {
     var body: some View {
         NavigationStack{
             VStack(spacing: AppSpacing.md) {
-                Form{
-                    
-                   activitySection
-                    
-                    
-                    Section {
-                        
-                        DatePicker(
-                            "Starts",
-                            selection: $draft.startTime,
-                            in:dayStart...dayEnd.addingTimeInterval(-60),
-                            displayedComponents: .hourAndMinute
-                        )
-                        .datePickerStyle(.compact)
-                        .onChange(of: draft.startTime) {
-                            oldValue, newValue in
-                            
-                            let previousDuration = draft.endTime
-                                .timeIntervalSince(oldValue)
-                            
-                            let duration = previousDuration >= 60
-                            ? previousDuration
-                            : 3600
-                            
-                            draft.endTime = min(
-                                newValue.addingTimeInterval(duration),
-                                dayEnd
-                            )
-                        }
-                        
-                        DatePicker(
-                            "Ends",
-                            selection: $draft.endTime,
-                            in: dayStart.addingTimeInterval(60)...dayEnd,
-                            displayedComponents: .hourAndMinute
-                        )                    .datePickerStyle(.compact)
-                        
-                        HStack {
-                            
-                            Text("Duration")
-                                .foregroundStyle(AppColors.textSecondary)
-                            
-                            Spacer()
-                            
-                            Text(durationText)
-                                .foregroundStyle(
-                                    durationMinutes > 0
-                                    ? AppColors.textPrimary
-                                    : AppColors.error
-                                )
-                        }
-                        
-                    } header: {
-                        
-                        Text("Time")
-                        
-                    } footer: {
-                        
-                        if let timeErrorMessage {
-                            
-                            Text(timeErrorMessage)
-                                .foregroundStyle(AppColors.error)
-                        }
-                    }
-                    
-                    
-                    Section("Category"){
-                        
-                        Picker(
-                            "Category",
-                            selection: $draft.category
-                        ){
-                            ForEach(ActivityCategory.allCases){ item in
-                                
-                                Label(
-                                    item.displayName,
-                                    systemImage: item.iconName
-                                )
-                                .tag(item)
-                                
-                            }
-                        }
-                        .pickerStyle(.menu)
-                    }
-                    
-                    Section("Note (optional)") {
-                        TextEditor(
-                            text: $draft.note
-                        )
-                        .frame(minHeight: 100)
-                        .focused(
-                            $focusedField,
-                            equals: .note
-                        )
-                    }
-                    
-                   deleteSection
-        
-                    
+                Form {
+                    activitySection
+                    timeSection
+                    categorySection
+                    noteSection
+                    deleteSection
                 }
             }
             .scrollDismissesKeyboard(.interactively)
