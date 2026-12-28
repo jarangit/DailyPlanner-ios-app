@@ -1,25 +1,19 @@
 import Foundation
 
 enum ActivityTimeDefaults {
-
     static func make(
         for date: Date,
         calendar: Calendar = .current
     ) -> DateInterval {
 
-        let dayStart = calendar.date(
-            bySettingHour: 8,
-            minute: 0,
-            second: 0,
-            of: date
-        ) ?? date
-
-        let dayEnd = calendar.date(
-            bySettingHour: 23,
-            minute: 0,
-            second: 0,
-            of: date
-        ) ?? date
+        let window = PlanningWindow(
+            for: date,
+            calendar: calendar
+        )
+        
+        
+        let dayStart = window.start
+        let dayEnd = window.end
 
         let minuteStart = calendar.dateInterval(
             of: .minute,

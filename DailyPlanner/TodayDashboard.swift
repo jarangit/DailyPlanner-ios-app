@@ -5,9 +5,14 @@ struct TodayDashboard: View {
     @Environment(PlannerStore.self)
     private var store
     
-    @State private var isShowingAddActivity = false
+    @State private var createRequest: CreateRequest?
     
     @State private var selectedActivity: Activity?
+    
+    private var planningWindow: PlanningWindow {
+        PlanningWindow(for: now)
+    }
+    
     
     let now: Date
     
@@ -15,6 +20,13 @@ struct TodayDashboard: View {
         now: Date = Date()
     ) {
         self.now = now
+    }
+    
+    private struct CreateRequest: Identifiable {
+        
+        let id = UUID()
+        
+        let date: Date
     }
     
     private var currentActivity: Activity? {
@@ -30,21 +42,11 @@ struct TodayDashboard: View {
     // MARK: - Planning Window
     
     private var dayStart: Date {
-        Calendar.current.date(
-            bySettingHour: 8,
-            minute: 0,
-            second: 0,
-            of: now
-        ) ?? now
+        planningWindow.start
     }
     
     private var dayEnd: Date {
-        Calendar.current.date(
-            bySettingHour: 23,
-            minute: 0,
-            second: 0,
-            of: now
-        ) ?? now
+        planningWindow.end
     }
     
     private var timelineItems: [TimelineItem] {
@@ -76,7 +78,9 @@ struct TodayDashboard: View {
                     TodayHeader(
                         date: now,
                         onAdd: {
-                            isShowingAddActivity = true
+                            createRequest = CreateRequest(
+                                date: now
+                            )
                         }
                     )
                     
@@ -113,18 +117,16 @@ struct TodayDashboard: View {
                 
             }
         }
-        .sheet(
-            isPresented: $isShowingAddActivity
-        ) {
+        .sheet(item: $createRequest) { request in
 
             ActivityFormView(
-                mode: .create(date: now)
+                mode: .create(date: request.date)
             )
         }
         .sheet(
             item: $selectedActivity
         ) { activity in
-
+            
             ActivityFormView(
                 mode: .edit(activity: activity)
             )

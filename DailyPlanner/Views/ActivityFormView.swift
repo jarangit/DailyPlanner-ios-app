@@ -8,19 +8,21 @@ struct ActivityFormView: View {
     @Environment(PlannerStore.self)
     private var store
     
-    @State private var title = ""
-    @State private var note = ""
-    @State private var startTime: Date
-    @State private var endTime: Date
-    @State private var category: ActivityCategory = .personal
+    @State private var draft: ActivityDraft
+    @State private var initailDraft: ActivityDraft
     
     @State private var hasEditedTitle = false
     @State private var isShowingSaveError = false
     @State private var isShowingDeleteConfirmation = false
     @State private var isShowingDeleteError = false
+    @State private var isShowingDiscardConfirmation = false
     
     private let planningDate: Date
     private let mode: ActivityFormMode
+    
+    private var hasUnsavedChanges: Bool {
+        draft != initailDraft
+    }
     
     init(mode: ActivityFormMode){
         
@@ -30,40 +32,25 @@ struct ActivityFormView: View {
         case .create(let date):
             self.planningDate = date
             
-            let defaults = ActivityTimeDefaults.make(for: date)
-            _title = State(initialValue: "")
-            _note = State(initialValue: "")
-            _category = State(initialValue: .personal)
-            
-            _startTime = State(
-                initialValue: defaults.start
-            )
-            
-            _endTime = State(
-                initialValue: defaults.end
-            )
         case .edit(activity: let activity):
             self.planningDate = activity.startTime
-            
-            _title = State(
-                initialValue: activity.title
-            )
-            
-            _note = State(
-                initialValue: activity.note ?? ""
-            )
-            
-            _category = State(
-                initialValue: activity.category
-            )
-            
-            _startTime = State(
-                initialValue: activity.startTime
-            )
-            
-            _endTime = State(
-                initialValue: activity.endTime
-            )
+        }
+        
+        let initial = ActivityDraft(
+            mode:mode
+        )
+        
+        _draft = State(initialValue: initial)
+        
+        _initailDraft = State(initialValue: initial)
+    }
+    
+    private func cancelEditing() {
+        
+        if hasUnsavedChanges {
+            isShowingDiscardConfirmation = true
+        } else {
+            dismiss()
         }
     }
     
@@ -74,30 +61,22 @@ struct ActivityFormView: View {
     
     @FocusState private var focusedField: Field?
     
+    private var planningWindow: PlanningWindow {
+        PlanningWindow(for: planningDate)
+    }
+    
     private var dayStart: Date {
-        
-        Calendar.current.date(
-            bySettingHour: 8,
-            minute: 0,
-            second: 0,
-            of: planningDate
-        ) ?? planningDate
+        planningWindow.start
     }
     
     private var dayEnd: Date {
-        
-        Calendar.current.date(
-            bySettingHour: 23,
-            minute: 0,
-            second: 0,
-            of: planningDate
-        ) ?? planningDate
+        planningWindow.end
     }
     
     private var durationMinutes: Int {
         
         Int(
-            endTime.timeIntervalSince(startTime) / 60
+            draft.endTime.timeIntervalSince(draft.startTime) / 60
         )
     }
     
@@ -125,22 +104,22 @@ struct ActivityFormView: View {
     
     private var isTitleValid: Bool {
         
-        ActivityValidation.isTitleValid(title)
+        ActivityValidation.isTitleValid(draft.title)
     }
     
     private var isTimeRangeValid: Bool {
         
         ActivityValidation.isTimeRangeValid(
-            start: startTime,
-            end: endTime
+            start: draft.startTime,
+            end: draft.endTime
         )
     }
     
     private var isWithinPlanningWindow: Bool {
         
         ActivityValidation.isWithinPlanningWindow(
-            start: startTime,
-            end: endTime,
+            start: draft.startTime,
+            end: draft.endTime,
             dayStart: dayStart,
             dayEnd: dayEnd
         )
@@ -162,48 +141,43 @@ struct ActivityFormView: View {
     }
     
     private var timeErrorMessage: String? {
-
-        guard endTime > startTime else {
+        
+        guard draft.endTime > draft.startTime else {
             return "End time must be after start time."
         }
-
+        
         guard isTimeRangeValid else {
             return "Activity must be at least 1 minute."
         }
-
+        
         guard isWithinPlanningWindow else {
-            return "Choose a time between 08:00 and 23:00."
+            let start = dayStart.formatted(
+                .dateTime.hour().minute()
+            )
+            
+            let end = dayEnd.formatted(
+                .dateTime.hour().minute()
+            )
+            
+            return "Choose a time between \(start) and \(end)."
         }
-
+        
         if let activity = conflictingActivity {
-
+            
             let start = activity.startTime.formatted(
                 .dateTime.hour().minute()
             )
-
+            
             let end = activity.endTime.formatted(
                 .dateTime.hour().minute()
             )
-
+            
             return """
             This time overlaps with \(activity.title) (\(start)–\(end)).
             """
         }
-
+        
         return nil
-    }
-    private var normalizedTitle: String {
-        
-        ActivityValidation.normalizedTitle(title)
-    }
-    
-    private var normalizedNote: String? {
-        
-        let trimmedNote = note.trimmingCharacters(
-            in: .whitespacesAndNewlines
-        )
-        
-        return trimmedNote.isEmpty ? nil : trimmedNote
     }
     
     //    Mark: Actions
@@ -219,27 +193,16 @@ struct ActivityFormView: View {
         switch mode {
             
         case .create:
-            let activity = Activity(
-                title: normalizedTitle,
-                startTime: startTime,
-                endTime: endTime,
-                category: category,
-                note: normalizedNote
-            )
             
-            success = store.addActivity(activity)
+            success = store.addActivity(draft.makeActivity())
+            
         case .edit(let originalActivity):
             
-            let activity = Activity(
-                id: originalActivity.id,
-                title: normalizedTitle,
-                startTime: startTime,
-                endTime: endTime,
-                category: category,
-                note: normalizedNote
+            success = store.updateActivity(
+                draft.makeActivity(
+                    id: originalActivity.id
+                )
             )
-            
-            success = store.updateActivity(activity)
         }
         guard success else {
             isShowingSaveError = true
@@ -271,10 +234,64 @@ struct ActivityFormView: View {
         }
         
         return store.conflictingActivity(
-            start: startTime,
-            end: endTime,
+            start: draft.startTime,
+            end: draft.endTime,
             excludingID: mode.editingActivity?.id
         )
+    }
+    
+    private var activitySection: some View {
+
+        Section {
+
+            TextField(
+                "Activity name",
+                text: $draft.title
+            )
+            .focused(
+                $focusedField,
+                equals: .title
+            )
+            .submitLabel(.next)
+            .onSubmit {
+                focusedField = .note
+            }
+            .onChange(of: draft.title) {
+                hasEditedTitle = true
+            }
+
+        } header: {
+
+            Text("Activity")
+
+        } footer: {
+
+            if shouldShowTitleError {
+
+                Text("Enter an activity name.")
+                    .foregroundStyle(AppColors.error)
+            }
+        }
+    }
+    
+    @ViewBuilder
+    private var deleteSection: some View {
+
+        if mode.editingActivity != nil {
+
+            Section {
+
+                Button(role: .destructive) {
+
+                    isShowingDeleteConfirmation = true
+
+                } label: {
+
+                    Text("Delete activity")
+                        .frame(maxWidth: .infinity)
+                }
+            }
+        }
     }
     
     var body: some View {
@@ -282,57 +299,29 @@ struct ActivityFormView: View {
             VStack(spacing: AppSpacing.md) {
                 Form{
                     
-                    Section {
-                        
-                        TextField(
-                            "Activity name",
-                            text: $title
-                        )
-                        .focused(
-                            $focusedField,
-                            equals: .title
-                        )
-                        .submitLabel(.next)
-                        .onSubmit {
-                            focusedField = .note
-                        }
-                        .onChange(of: title) {
-                            hasEditedTitle = true
-                        }
-                        
-                    } header: {
-                        
-                        Text("Activity")
-                        
-                    } footer: {
-                        
-                        if shouldShowTitleError {
-                            
-                            Text("Enter an activity name.")
-                                .foregroundStyle(AppColors.error)
-                        }
-                    }
+                   activitySection
                     
                     
                     Section {
                         
                         DatePicker(
                             "Starts",
-                            selection: $startTime,
+                            selection: $draft.startTime,
                             in:dayStart...dayEnd.addingTimeInterval(-60),
                             displayedComponents: .hourAndMinute
                         )
                         .datePickerStyle(.compact)
-                        .onChange(of: startTime) { oldValue, newValue in
+                        .onChange(of: draft.startTime) {
+                            oldValue, newValue in
                             
-                            let previousDuration = endTime
+                            let previousDuration = draft.endTime
                                 .timeIntervalSince(oldValue)
                             
-                            let duration = previousDuration > 0
+                            let duration = previousDuration >= 60
                             ? previousDuration
                             : 3600
                             
-                            endTime = min(
+                            draft.endTime = min(
                                 newValue.addingTimeInterval(duration),
                                 dayEnd
                             )
@@ -340,7 +329,7 @@ struct ActivityFormView: View {
                         
                         DatePicker(
                             "Ends",
-                            selection: $endTime,
+                            selection: $draft.endTime,
                             in: dayStart.addingTimeInterval(60)...dayEnd,
                             displayedComponents: .hourAndMinute
                         )                    .datePickerStyle(.compact)
@@ -378,7 +367,7 @@ struct ActivityFormView: View {
                         
                         Picker(
                             "Category",
-                            selection: $category
+                            selection: $draft.category
                         ){
                             ForEach(ActivityCategory.allCases){ item in
                                 
@@ -395,7 +384,7 @@ struct ActivityFormView: View {
                     
                     Section("Note (optional)") {
                         TextEditor(
-                            text: $note
+                            text: $draft.note
                         )
                         .frame(minHeight: 100)
                         .focused(
@@ -404,19 +393,8 @@ struct ActivityFormView: View {
                         )
                     }
                     
-                    if mode.editingActivity != nil {
-                        
-                        Section{
-                            Button(role: .destructive){
-                                isShowingDeleteConfirmation = true
-                            } label: {
-                                Text("Delete activity")
-                                    .frame(maxWidth: .infinity)
-                            }
-                        }
-                    }
-                    
-                    
+                   deleteSection
+        
                     
                 }
             }
@@ -429,9 +407,10 @@ struct ActivityFormView: View {
                     placement: .cancellationAction
                 ) {
                     
-                    Button("Cancel") {
-                        dismiss()
-                    }
+                    Button(
+                        "Cancel",
+                        action: cancelEditing
+                    )
                 }
                 
                 ToolbarItem(
@@ -448,6 +427,9 @@ struct ActivityFormView: View {
             
             
         }
+        .interactiveDismissDisabled(
+            hasUnsavedChanges
+        )
         .alert(
             "Couldn't save activity",
             isPresented: $isShowingSaveError
@@ -490,13 +472,36 @@ struct ActivityFormView: View {
             "Couldn't delete activity",
             isPresented: $isShowingDeleteError
         ) {
-
+            
             Button("OK", role: .cancel) {}
+            
+        } message: {
+            
+            Text("This activity is no longer available.")
+        }
+        .confirmationDialog(
+            "Discard changes?",
+            isPresented: $isShowingDiscardConfirmation,
+            titleVisibility: .visible
+        ) {
+
+            Button(
+                "Discard changes",
+                role: .destructive
+            ) {
+                dismiss()
+            }
+
+            Button(
+                "Keep editing",
+                role: .cancel
+            ) {}
 
         } message: {
 
-            Text("This activity is no longer available.")
+            Text("Your changes won't be saved.")
         }
+        
     }
 }
 
@@ -529,7 +534,7 @@ struct ActivityFormView: View {
 }
 
 #Preview("Create activity") {
-
+    
     ActivityFormView(
         mode: .create(date: Date())
     )
@@ -537,21 +542,21 @@ struct ActivityFormView: View {
 }
 
 #Preview("Schedule conflict") {
-
+    
     let date = Calendar.current.date(
         bySettingHour: 10,
         minute: 0,
         second: 0,
         of: Date()
     )!
-
+    
     let activity = Activity(
         title: "Team meeting",
         startTime: date,
         endTime: date.addingTimeInterval(3600),
         category: .work
     )
-
+    
     ActivityFormView(
         mode: .create(date: date)
     )
