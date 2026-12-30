@@ -9,7 +9,6 @@ struct ContentView: View {
             TodayDashboard(
                 now: context.date
             )
-            
         }
     }
 }
