@@ -1,11 +1,6 @@
-//
-//  DailyPlannerApp.swift
-//  DailyPlanner
-//
-//  Created by Jaran Donchaaim on 15/12/2569 BE.
-//
 
 import SwiftUI
+import SwiftData
 
 @main
 struct DailyPlannerApp: App {
@@ -14,10 +9,32 @@ struct DailyPlannerApp: App {
             for: Date()
         )
     )
+    
+    private let containerResult: Result<ModelContainer, Error>
+    
+    init(){
+        containerResult = Result {
+            try PersistenceController.makeContainer()
+        }
+    }
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                .environment(store)
+            
+            switch containerResult {
+            case .success(let container):
+                ContentView()
+                    .environment(store)
+                    .modelContainer(container)
+            case .failure(let failure):
+                ContentUnavailableView(
+                    "Unable to open planner",
+                    systemImage: "externaldrive.badge.exclamationmark",
+                    description: Text(
+                        "Your storage couldn't be opened. Please restart the app."
+                    )
+                )
+            }
+            
         }
     }
 }

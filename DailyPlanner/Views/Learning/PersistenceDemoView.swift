@@ -4,7 +4,7 @@ struct PersistenceDemoView: View {
     
     @State private var memoryCount = 0
     
-    @AppStorage("learning.persistence.cont")
+    @AppStorage("learning.persistence.count")
     private var persistentCount = 0
     
     var body: some View {
