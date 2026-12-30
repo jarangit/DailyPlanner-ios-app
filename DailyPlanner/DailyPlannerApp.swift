@@ -25,7 +25,7 @@ struct DailyPlannerApp: App {
                 ContentView()
                     .environment(store)
                     .modelContainer(container)
-            case .failure(let failure):
+            case .failure:
                 ContentUnavailableView(
                     "Unable to open planner",
                     systemImage: "externaldrive.badge.exclamationmark",

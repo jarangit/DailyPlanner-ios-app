@@ -52,16 +52,20 @@ struct SwiftDataDemoView: View {
         
         let start = Date()
         
-        let record = ActivityRecord(
+        let activity = Activity(
             title: "Sample activity",
             startTime: start,
             endTime: start.addingTimeInterval(3600),
-            categoryRawValue: "personal"
+            category: .personal
         )
         
-        modelContext.insert(record)
         
         do {
+            
+            let record = try ActivityMapper
+                .makeRecord(from: activity)
+            
+            modelContext.insert(record)
             
             try modelContext.save()
             
@@ -76,23 +80,20 @@ struct SwiftDataDemoView: View {
     }
 }
 
-#Preview {
-    SwiftDataDemoView()
-}
 
 #Preview {
-
+    
     if let container = try? PersistenceController
         .makeContainer(inMemory: true) {
-
+        
         NavigationStack {
-
+            
             SwiftDataDemoView()
         }
         .modelContainer(container)
-
+        
     } else {
-
+        
         Text("Unable to initialize preview storage")
     }
 }
