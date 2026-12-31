@@ -241,9 +241,9 @@ struct ActivityFormView: View {
     }
     
     private var activitySection: some View {
-
+        
         Section {
-
+            
             TextField(
                 "Activity name",
                 text: $draft.title
@@ -259,21 +259,21 @@ struct ActivityFormView: View {
             .onChange(of: draft.title) {
                 hasEditedTitle = true
             }
-
+            
         } header: {
-
+            
             Text("Activity")
-
+            
         } footer: {
-
+            
             if shouldShowTitleError {
-
+                
                 Text("Enter an activity name.")
                     .foregroundStyle(AppColors.error)
             }
         }
     }
-
+    
     private var timeSection: some View {
         Section {
             DatePicker(
@@ -286,17 +286,17 @@ struct ActivityFormView: View {
             .onChange(of: draft.startTime) { oldValue, newValue in
                 let previousDuration = draft.endTime
                     .timeIntervalSince(oldValue)
-
+                
                 let duration = previousDuration >= 60
-                    ? previousDuration
-                    : 3600
-
+                ? previousDuration
+                : 3600
+                
                 draft.endTime = min(
                     newValue.addingTimeInterval(duration),
                     dayEnd
                 )
             }
-
+            
             DatePicker(
                 "Ends",
                 selection: $draft.endTime,
@@ -304,18 +304,18 @@ struct ActivityFormView: View {
                 displayedComponents: .hourAndMinute
             )
             .datePickerStyle(.compact)
-
+            
             HStack {
                 Text("Duration")
                     .foregroundStyle(AppColors.textSecondary)
-
+                
                 Spacer()
-
+                
                 Text(durationText)
                     .foregroundStyle(
                         durationMinutes > 0
-                            ? AppColors.textPrimary
-                            : AppColors.error
+                        ? AppColors.textPrimary
+                        : AppColors.error
                     )
             }
         } header: {
@@ -327,7 +327,7 @@ struct ActivityFormView: View {
             }
         }
     }
-
+    
     private var categorySection: some View {
         Section("Category") {
             Picker(
@@ -345,7 +345,7 @@ struct ActivityFormView: View {
             .pickerStyle(.menu)
         }
     }
-
+    
     private var noteSection: some View {
         Section("Note (optional)") {
             TextEditor(text: $draft.note)
@@ -359,17 +359,17 @@ struct ActivityFormView: View {
     
     @ViewBuilder
     private var deleteSection: some View {
-
+        
         if mode.editingActivity != nil {
-
+            
             Section {
-
+                
                 Button(role: .destructive) {
-
+                    
                     isShowingDeleteConfirmation = true
-
+                    
                 } label: {
-
+                    
                     Text("Delete activity")
                         .frame(maxWidth: .infinity)
                 }
@@ -430,7 +430,8 @@ struct ActivityFormView: View {
         } message: {
             
             Text(
-                "Please check your activity details and try again."
+                store.lastError?.localizedDescription
+                ?? "Please try again."
             )
         }
         .confirmationDialog(
@@ -467,28 +468,31 @@ struct ActivityFormView: View {
             
         } message: {
             
-            Text("This activity is no longer available.")
+            Text(
+                store.lastError?.localizedDescription
+                ?? "Please try again."
+            )
         }
         .confirmationDialog(
             "Discard changes?",
             isPresented: $isShowingDiscardConfirmation,
             titleVisibility: .visible
         ) {
-
+            
             Button(
                 "Discard changes",
                 role: .destructive
             ) {
                 dismiss()
             }
-
+            
             Button(
                 "Keep editing",
                 role: .cancel
             ) {}
-
+            
         } message: {
-
+            
             Text("Your changes won't be saved.")
         }
         

@@ -3,12 +3,25 @@ import Observation
 
 @Observable
 final class PlannerStore {
+    
     private(set) var activities: [Activity]
     
+    private(set) var lastError: PlannerStoreError?
+    
+    @ObservationIgnored
+    private let persistence: (any ActivityPersisting)?
     
     
     init(activities: [Activity] = []) {
+        
         self.activities = activities
+        self.persistence = nil
+    }
+    
+    init(persistence: any ActivityPersisting) throws {
+        
+        self.persistence = persistence
+        self.activities = try persistence.fetchAll()
     }
     
     func conflictingActivity(
@@ -35,21 +48,33 @@ final class PlannerStore {
     @discardableResult
     func addActivity(_ activity: Activity) -> Bool{
         
+        lastError = nil
+        
         guard activity.isValid else {
-            return false
+            return fail(.invalidActivity)
         }
         
         guard !activities.contains(where: {
             $0.id == activity.id
         }) else {
-            return false
+            return fail(.duplicateActivity)
         }
         
         guard conflictingActivity(
             start: activity.startTime,
             end: activity.endTime
         ) == nil else {
-            return false
+            return fail(.overlappingActivity)
+        }
+        
+        do {
+            
+            try persistence?.create(activity)
+            
+        } catch {
+            
+            return handlePersistenceFailure(error)
+            
         }
         
         activities.append(activity)
@@ -61,13 +86,26 @@ final class PlannerStore {
     @discardableResult
     func removeActivity(id: UUID) -> Bool{
         
-        let previousCount = activities.count
+        lastError = nil
         
+        guard activities.contains(where: {
+            $0.id == id
+        }) else {
+            return fail(.activityNotFound)
+        }
+        do {
+            
+            try persistence?.delete(id: id)
+            
+        } catch {
+            
+            return handlePersistenceFailure(error)
+        }
         activities.removeAll{
             $0.id == id
         }
         
-        return activities.count < previousCount
+        return true
     }
     
     func currentActivity(at date: Date) -> Activity?{
@@ -100,27 +138,58 @@ final class PlannerStore {
     @discardableResult
     func updateActivity(_ activity: Activity) -> Bool {
         
+        lastError = nil
+        
         guard activity.isValid else {
-            return false
+            return fail(.invalidActivity)
         }
         
         guard let index = activities.firstIndex(
             where: {$0.id == activity.id}
         ) else {
-            return false
+            return fail(.activityNotFound)
         }
         
         guard conflictingActivity(
-                start: activity.startTime,
-                end: activity.endTime,
-                excludingID: activity.id
-            ) == nil else {
-                return false
-            }
+            start: activity.startTime,
+            end: activity.endTime,
+            excludingID: activity.id
+        ) == nil else {
+            return fail(.overlappingActivity)
+        }
+        
+        do {
+            
+            try persistence?.update(activity)
+            
+        } catch {
+            
+            return handlePersistenceFailure(error)
+        }
         
         activities[index] = activity
         
         return true
+    }
+    
+    private func fail(
+        _ error: PlannerStoreError
+    ) -> Bool {
+        
+        lastError = error
+        
+        return false
+    }
+    
+    private func handlePersistenceFailure(
+        _ error: Error
+    ) -> Bool {
+        
+#if DEBUG
+        print("Persistence error", error)
+#endif
+        
+        return fail(.persistenceFailure)
     }
     
     

@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 
 @MainActor
-final class ActivityPersistence {
+final class ActivityPersistence: ActivityPersisting {
     
     private let context: ModelContext
     

@@ -3,6 +3,7 @@ import Testing
 
 @testable import DailyPlanner
 
+@MainActor
 struct PlannerStoreTests {
 
     private func makeActivity(

@@ -4,27 +4,43 @@ import SwiftData
 
 @main
 struct DailyPlannerApp: App {
-    @State private var store = PlannerStore(
-        activities: ActivitySampleData.makeActivities(
-            for: Date()
-        )
-    )
     
-    private let containerResult: Result<ModelContainer, Error>
+    private struct Dependencies {
+        
+        let container: ModelContainer
+        
+        let store: PlannerStore
+    }
+    
+    private let startupResult: Result<Dependencies, Error>
+    
+    
     
     init(){
-        containerResult = Result {
-            try PersistenceController.makeContainer()
+        
+        startupResult = Result {
+            
+            let container = try PersistenceController
+                .makeContainer()
+            
+            let persistence = ActivityPersistence(container: container)
+            
+            let store = try PlannerStore(
+                persistence:  persistence
+            )
+            
+            return Dependencies(container: container, store: store)
         }
     }
+    
     var body: some Scene {
         WindowGroup {
             
-            switch containerResult {
-            case .success(let container):
+            switch startupResult {
+            case .success(let dependencies):
                 ContentView()
-                    .environment(store)
-                    .modelContainer(container)
+                    .environment(dependencies.store)
+                    .modelContainer(dependencies.container)
             case .failure:
                 ContentUnavailableView(
                     "Unable to open planner",
