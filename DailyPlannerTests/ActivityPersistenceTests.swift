@@ -231,5 +231,68 @@ struct ActivityPersistenceTests {
         #expect(restored.endTime == original.endTime)
     }
     
+    @Test
+    func fetchesOnlyOverlappingActivities() throws {
+
+        let persistence = try makePersistence()
+
+        let start = Date(
+            timeIntervalSince1970: 86400
+        )
+
+        let end = start.addingTimeInterval(86400)
+
+        let interval = DateInterval(
+            start: start,
+            end: end
+        )
+
+        let previous = makeActivity(
+            title: "Previous day",
+            start: start.addingTimeInterval(-3600)
+        )
+
+        let crossingStart = makeActivity(
+            title: "Crossing start",
+            start: start.addingTimeInterval(-1800)
+        )
+
+        let inside = makeActivity(
+            title: "Today",
+            start: start.addingTimeInterval(3600)
+        )
+
+        let crossingEnd = makeActivity(
+            title: "Crossing end",
+            start: end.addingTimeInterval(-1800)
+        )
+
+        let tomorrow = makeActivity(
+            title: "Tomorrow",
+            start: end
+        )
+
+        try persistence.create(tomorrow)
+        try persistence.create(inside)
+        try persistence.create(previous)
+        try persistence.create(crossingEnd)
+        try persistence.create(crossingStart)
+
+        let result = try persistence.fetch(
+            in: interval
+        )
+
+        #expect(
+            result.map(\.id) == [
+                crossingStart.id,
+                inside.id,
+                crossingEnd.id
+            ]
+        )
+
+        let all = try persistence.fetchAll()
+
+        #expect(all.count == 5)
+    }
     
 }

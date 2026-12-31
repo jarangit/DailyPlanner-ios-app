@@ -3,6 +3,34 @@ import SwiftData
 
 @MainActor
 final class ActivityPersistence: ActivityPersisting {
+    func fetch(in interval: DateInterval) throws -> [Activity] {
+        let start = interval.start
+        
+        let end = interval.end
+        
+        guard start < end else {
+            return []
+        }
+        
+        let descriptor = FetchDescriptor<ActivityRecord>(
+            predicate: #Predicate<ActivityRecord>{ record in
+                
+                record.startTime < end &&
+                record.endTime > start
+            },
+            sortBy: [
+                SortDescriptor(\.startTime)
+            ]
+        )
+        
+        let record = try context.fetch(descriptor)
+        
+        return try record.map { record in
+            
+            try ActivityMapper.makeActivity(from: record)
+        }
+    }
+    
     
     private let context: ModelContext
     
@@ -115,7 +143,7 @@ final class ActivityPersistence: ActivityPersisting {
         }
         
         do {
-
+            
             try context.save()
             
         } catch {

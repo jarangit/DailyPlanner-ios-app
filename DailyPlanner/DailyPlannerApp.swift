@@ -3,6 +3,7 @@ import SwiftUI
 import SwiftData
 
 @main
+@MainActor
 struct DailyPlannerApp: App {
     
     private struct Dependencies {
@@ -26,7 +27,8 @@ struct DailyPlannerApp: App {
             let persistence = ActivityPersistence(container: container)
             
             let store = try PlannerStore(
-                persistence:  persistence
+                persistence:  persistence,
+                date: Date()
             )
             
             return Dependencies(container: container, store: store)

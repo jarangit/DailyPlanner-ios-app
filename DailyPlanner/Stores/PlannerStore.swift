@@ -1,12 +1,17 @@
 import Foundation
 import Observation
 
+@MainActor
 @Observable
 final class PlannerStore {
     
     private(set) var activities: [Activity]
     
     private(set) var lastError: PlannerStoreError?
+    
+    private(set) var loadedDay: CalendarDay?
+    
+    private(set) var loadingError: String?
     
     @ObservationIgnored
     private let persistence: (any ActivityPersisting)?
@@ -22,6 +27,69 @@ final class PlannerStore {
         
         self.persistence = persistence
         self.activities = try persistence.fetchAll()
+    }
+    
+    init(
+        persistence: any ActivityPersisting,
+        date: Date
+    ) throws {
+        
+        let day = CalendarDay(containing: date)
+        
+        self.persistence = persistence
+        
+        self.activities = try persistence.fetch(in: day.interval)
+        
+        self.loadedDay = day
+    }
+    
+    @discardableResult
+    func loadActivities(
+        for date: Date
+    ) -> Bool {
+        
+        guard let persistence else {
+            return true
+        }
+        
+        let day = CalendarDay(containing: date)
+        
+        do {
+            
+            let fetched = try persistence.fetch(in: day.interval)
+            
+            activities = fetched
+            
+            loadedDay = day
+            
+            loadingError = nil
+            
+            return true
+        } catch {
+            
+            loadingError =
+            "Your activities couldn't be loaded. Please try again."
+            
+            return false
+        }
+    }
+    
+    @discardableResult
+    func ensureActivitiesLoaded(
+        for date: Date
+    ) -> Bool {
+        
+        guard persistence != nil else {
+            return true
+        }
+        
+        let day = CalendarDay(containing: date)
+        
+        if loadedDay == day && loadingError == nil {
+            return true
+        }
+        
+        return loadActivities(for: date)
     }
     
     func conflictingActivity(
@@ -65,6 +133,16 @@ final class PlannerStore {
             end: activity.endTime
         ) == nil else {
             return fail(.overlappingActivity)
+        }
+        
+        guard isWithinLoadedScope(activity) else {
+
+            return fail(.invalidActivity)
+        }
+        
+        guard isWithinLoadedScope(activity) else {
+
+            return fail(.invalidActivity)
         }
         
         do {
@@ -190,6 +268,18 @@ final class PlannerStore {
 #endif
         
         return fail(.persistenceFailure)
+    }
+    
+    private func isWithinLoadedScope(
+        _ activity: Activity
+    ) -> Bool {
+        
+        guard let loadedDay else {
+            return true
+        }
+        
+        return activity.startTime >= loadedDay.start
+        && activity.endTime <= loadedDay.end
     }
     
     

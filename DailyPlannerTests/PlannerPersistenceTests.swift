@@ -148,6 +148,21 @@ struct PlannerPersistenceTests {
 
             initialActivities
         }
+        
+        func fetch(
+            in interval: DateInterval
+        ) throws -> [Activity] {
+
+            initialActivities.filter { activity in
+
+                ActivityValidation.overlaps(
+                    start: activity.startTime,
+                    end: activity.endTime,
+                    otherStart: interval.start,
+                    otherEnd: interval.end
+                )
+            }
+        }
 
         func create(_ activity: Activity) throws {
 
@@ -217,5 +232,142 @@ struct PlannerPersistenceTests {
         #expect(store.activities.count == 1)
         #expect(store.activities.first?.id == original.id)
         #expect(store.lastError != nil)
+    }
+    
+    @Test
+    func loadsOnlySelectedDay() throws {
+
+        let container = try PersistenceController
+            .makeContainer(inMemory: true)
+
+        let persistence = ActivityPersistence(
+            container: container
+        )
+
+        let day = CalendarDay(
+            containing: Date()
+        )
+
+        var today = makeActivity(title: "Today")
+
+        today.startTime = day.start.addingTimeInterval(36000)
+        today.endTime = today.startTime.addingTimeInterval(3600)
+
+        var tomorrow = makeActivity(title: "Tomorrow")
+
+        tomorrow.startTime = day.end.addingTimeInterval(36000)
+        tomorrow.endTime = tomorrow.startTime.addingTimeInterval(3600)
+
+        try persistence.create(today)
+        try persistence.create(tomorrow)
+
+        let store = try PlannerStore(
+            persistence: persistence,
+            date: day.start
+        )
+
+        #expect(store.activities.count == 1)
+
+        #expect(store.activities.first?.id == today.id)
+
+        #expect(store.loadedDay == day)
+
+        #expect(store.loadActivities(for: day.end))
+
+        #expect(store.activities.count == 1)
+
+        #expect(store.activities.first?.id == tomorrow.id)
+    }
+    
+    @Test
+    func rejectsActivityOutsideLoadedDay() throws {
+
+        let container = try PersistenceController
+            .makeContainer(inMemory: true)
+
+        let persistence = ActivityPersistence(
+            container: container
+        )
+
+        let day = CalendarDay(
+            containing: Date()
+        )
+
+        let store = try PlannerStore(
+            persistence: persistence,
+            date: day.start
+        )
+
+        var activity = makeActivity()
+
+        activity.startTime = day.end
+        activity.endTime = day.end.addingTimeInterval(3600)
+
+        #expect(!store.addActivity(activity))
+
+        #expect(store.activities.isEmpty)
+
+        let saved = try persistence.fetchAll()
+
+        #expect(saved.isEmpty)
+    }
+    
+    @MainActor
+    private final class CountingPersistence:
+        ActivityPersisting {
+
+        var fetchCount = 0
+
+        func fetchAll() throws -> [Activity] {
+            []
+        }
+
+        func fetch(
+            in interval: DateInterval
+        ) throws -> [Activity] {
+
+            fetchCount += 1
+
+            return []
+        }
+
+        func create(_ activity: Activity) throws {}
+
+        func update(_ activity: Activity) throws {}
+
+        func delete(id: UUID) throws {}
+    }
+    
+    @Test
+    func avoidsFetchingAgainOnSameDay() throws {
+
+        let persistence = CountingPersistence()
+
+        let day = CalendarDay(
+            containing: Date()
+        )
+
+        let store = try PlannerStore(
+            persistence: persistence,
+            date: day.start
+        )
+
+        #expect(persistence.fetchCount == 1)
+
+        store.ensureActivitiesLoaded(
+            for: day.start.addingTimeInterval(3600)
+        )
+
+        store.ensureActivitiesLoaded(
+            for: day.start.addingTimeInterval(7200)
+        )
+
+        #expect(persistence.fetchCount == 1)
+
+        store.ensureActivitiesLoaded(
+            for: day.end
+        )
+
+        #expect(persistence.fetchCount == 2)
     }
 }
