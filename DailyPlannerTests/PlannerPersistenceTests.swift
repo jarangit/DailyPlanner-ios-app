@@ -136,6 +136,8 @@ struct PlannerPersistenceTests {
     @MainActor
     private final class FailingActivityPersistence:
         ActivityPersisting {
+        
+        var shouldFailFetch = false
 
         private let initialActivities: [Activity]
 
@@ -149,11 +151,17 @@ struct PlannerPersistenceTests {
             initialActivities
         }
         
+       
         func fetch(
             in interval: DateInterval
         ) throws -> [Activity] {
 
-            initialActivities.filter { activity in
+            if shouldFailFetch {
+
+                throw SimulatedPersistenceError.unavailable
+            }
+            
+            return initialActivities.filter { activity in
 
                 ActivityValidation.overlaps(
                     start: activity.startTime,
@@ -423,6 +431,68 @@ struct PlannerPersistenceTests {
 
         #expect(
             saved?.startTime == original.startTime
+        )
+    }
+    
+    @Test
+    func preservesStateWhenFetchFailsAndRecovers() throws {
+
+        let day = try #require(
+            CalendarDay(containing: Date())
+        )
+
+        var today = makeActivity(title: "Today")
+
+        today.startTime =
+            day.start.addingTimeInterval(36000)
+
+        today.endTime =
+            today.startTime.addingTimeInterval(3600)
+
+        let persistence = FailingActivityPersistence(
+            activities: [today]
+        )
+
+        let store = try PlannerStore(
+            persistence: persistence,
+            date: day.start
+        )
+
+        persistence.shouldFailFetch = true
+
+        #expect(
+            !store.loadActivities(for: day.end)
+        )
+
+        #expect(store.loadedDay == day)
+
+        #expect(
+            store.activities.first?.id == today.id
+        )
+
+        #expect(store.loadingError != nil)
+
+        #expect(
+            !store.removeActivity(id: today.id)
+        )
+
+        #expect(
+            store.lastError == .activitiesUnavailable
+        )
+
+        persistence.shouldFailFetch = false
+
+        #expect(
+            store.loadActivities(for: day.end)
+        )
+
+        #expect(store.loadingError == nil)
+
+        #expect(store.activities.isEmpty)
+
+        #expect(
+            store.loadedDay ==
+                CalendarDay(containing: day.end)
         )
     }
     

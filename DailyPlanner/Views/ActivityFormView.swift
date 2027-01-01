@@ -125,6 +125,20 @@ struct ActivityFormView: View {
         )
     }
     
+    private var isLoadedDayAvailable: Bool {
+        
+        guard store.loadingError == nil else {
+            return false
+        }
+        
+        guard let loadedDay = store.loadedDay else {
+            return true
+        }
+        
+        return loadedDay.contains(draft.startTime)
+        && draft.endTime <= loadedDay.end
+    }
+    
     private var isFormValid: Bool {
         
         isTitleValid
@@ -218,6 +232,10 @@ struct ActivityFormView: View {
             return
         }
         
+        guard isLoadedDayAvailable else {
+            return
+        }
+        
         guard store.removeActivity(id: activity.id) else {
             isShowingDeleteError = true
             return
@@ -271,7 +289,21 @@ struct ActivityFormView: View {
                 Text("Enter an activity name.")
                     .foregroundStyle(AppColors.error)
             }
+            
+            if !isLoadedDayAvailable {
+
+                Section {
+
+                    Label(
+                        "This activity is unavailable for the currently loaded day. Your draft is still here.",
+                        systemImage: "calendar.badge.exclamationmark"
+                    )
+                    .foregroundStyle(AppColors.error)
+                    .font(.footnote)
+                }
+            }
         }
+        
     }
     
     private var timeSection: some View {
@@ -373,6 +405,7 @@ struct ActivityFormView: View {
                     Text("Delete activity")
                         .frame(maxWidth: .infinity)
                 }
+                .disabled(!isLoadedDayAvailable)
             }
         }
     }

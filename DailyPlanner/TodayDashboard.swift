@@ -5,9 +5,7 @@ struct TodayDashboard: View {
     @Environment(PlannerStore.self)
     private var store
     
-    @State private var createRequest: CreateRequest?
     
-    @State private var selectedActivity: Activity?
     
     private var planningWindow: PlanningWindow {
         PlanningWindow(for: now)
@@ -16,18 +14,22 @@ struct TodayDashboard: View {
     
     let now: Date
     
+    let onAdd: () -> Void
+    
+    let onActivityTap: (Activity) -> Void
+    
     init(
-        now: Date = Date()
+        now: Date = Date(),
+        onAdd: @escaping () -> Void = {},
+        onActivityTap: @escaping (Activity) -> Void = { _ in }
     ) {
+
         self.now = now
+        self.onAdd = onAdd
+        self.onActivityTap = onActivityTap
     }
     
-    private struct CreateRequest: Identifiable {
-        
-        let id = UUID()
-        
-        let date: Date
-    }
+   
     
     private var currentActivity: Activity? {
         store.currentActivity(at: now)
@@ -77,11 +79,7 @@ struct TodayDashboard: View {
                     
                     TodayHeader(
                         date: now,
-                        onAdd: {
-                            createRequest = CreateRequest(
-                                date: now
-                            )
-                        }
+                        onAdd: onAdd
                     )
                     
                     //                    current activity
@@ -107,9 +105,7 @@ struct TodayDashboard: View {
                     DailyTimelineView(
                         items: items,
                         now: now,
-                        onActivityTap:  { activity in
-                            selectedActivity = activity
-                        }
+                        onActivityTap:  onActivityTap
                     )
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -117,20 +113,7 @@ struct TodayDashboard: View {
                 
             }
         }
-        .sheet(item: $createRequest) { request in
-
-            ActivityFormView(
-                mode: .create(date: request.date)
-            )
-        }
-        .sheet(
-            item: $selectedActivity
-        ) { activity in
-            
-            ActivityFormView(
-                mode: .edit(activity: activity)
-            )
-        }    }
+    }
 }
 
 private enum TodayDashboardPreviewData {
@@ -230,15 +213,12 @@ private enum TodayDashboardPreviewData {
 }
 
 #Preview("Create activity flow") {
-    
-    let date = TodayDashboardPreviewData.date(
-        hour: 15,
-        minute: 30
-    )
-    
-    TodayDashboardPreviewData.dashboard(
-        at: date,
-        activities: ActivitySampleData
-            .makeActivities(for: date)
-    )
+
+    ContentView()
+        .environment(
+            PlannerStore(
+                activities: ActivitySampleData
+                    .makeActivities(for: Date())
+            )
+        )
 }
