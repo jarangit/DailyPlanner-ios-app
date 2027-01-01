@@ -105,7 +105,13 @@ final class PlannerStore {
             return true
         }
         
-        let day = CalendarDay(containing: date)
+        guard let day = CalendarDay(containing: date) else {
+            loadingError = PlannerStoreError
+                .activitiesUnavailable
+                .localizedDescription
+
+            return false
+        }
         
         if loadedDay == day && loadingError == nil {
             return true
