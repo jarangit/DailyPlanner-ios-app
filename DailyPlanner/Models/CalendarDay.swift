@@ -5,21 +5,22 @@ struct CalendarDay: Equatable {
     let start: Date
     let end: Date
     
-    init(
+    init?(
         containing date: Date,
-        calender: Calendar = .current
-    ){
-        
-        let start = calender.startOfDay(for: date)
-        
-        self.start = start
-        
-        self.end = calender.date(
-            byAdding: .day,
-            value: 1,
-            to: start
-        )!
+        calendar: Calendar = .current
+    ) {
+
+        guard let interval = calendar.dateInterval(
+            of: .day,
+            for: date
+        ), interval.end > interval.start else {
+            return nil
+        }
+
+        self.start = interval.start
+        self.end = interval.end
     }
+    
     
     var interval: DateInterval {
         

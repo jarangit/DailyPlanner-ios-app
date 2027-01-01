@@ -23,10 +23,16 @@ final class PlannerStore {
         self.persistence = nil
     }
     
-    init(persistence: any ActivityPersisting) throws {
+    init(
+        persistence: any ActivityPersisting
+    ) throws {
+        
+        let fetched = try persistence.fetchAll()
+        
+        try ActivityIntegrityValidator.validate(fetched)
         
         self.persistence = persistence
-        self.activities = try persistence.fetchAll()
+        self.activities = fetched
     }
     
     init(
@@ -34,12 +40,19 @@ final class PlannerStore {
         date: Date
     ) throws {
         
-        let day = CalendarDay(containing: date)
+        guard let day = CalendarDay(containing: date) else {
+            throw PlannerStoreError.activitiesUnavailable
+        }
+        
+        let fetched = try persistence.fetch(
+            in: day.interval
+        )
+        
+        try ActivityIntegrityValidator.validate(fetched)
+        
         
         self.persistence = persistence
-        
-        self.activities = try persistence.fetch(in: day.interval)
-        
+        self.activities = fetched
         self.loadedDay = day
     }
     
@@ -52,23 +65,32 @@ final class PlannerStore {
             return true
         }
         
-        let day = CalendarDay(containing: date)
         
         do {
             
-            let fetched = try persistence.fetch(in: day.interval)
+            guard let day = CalendarDay(containing: date) else {
+                throw PlannerStoreError.activitiesUnavailable
+            }
+            
+            let fetched = try persistence.fetch(
+                in: day.interval
+            )
+            
+            try ActivityIntegrityValidator.validate(fetched)
             
             activities = fetched
-            
             loadedDay = day
-            
             loadingError = nil
             
             return true
         } catch {
             
-            loadingError =
-            "Your activities couldn't be loaded. Please try again."
+            #if DEBUG
+            print("Activity loading failed:", error)
+            #endif
+            
+            loadingError = PlannerStoreError.activitiesUnavailable
+                .localizedDescription
             
             return false
         }
@@ -118,8 +140,17 @@ final class PlannerStore {
         
         lastError = nil
         
+        guard loadingError == nil else {
+            return fail(.activitiesUnavailable)
+        }
+        
         guard activity.isValid else {
             return fail(.invalidActivity)
+        }
+        
+        guard isWithinLoadedScope(activity) else {
+            
+            return fail(.outsideLoadedDay)
         }
         
         guard !activities.contains(where: {
@@ -135,14 +166,10 @@ final class PlannerStore {
             return fail(.overlappingActivity)
         }
         
-        guard isWithinLoadedScope(activity) else {
-
-            return fail(.invalidActivity)
-        }
         
         guard isWithinLoadedScope(activity) else {
-
-            return fail(.invalidActivity)
+            
+            return fail(.outsideLoadedDay)
         }
         
         do {
@@ -165,6 +192,10 @@ final class PlannerStore {
     func removeActivity(id: UUID) -> Bool{
         
         lastError = nil
+        
+        guard loadingError == nil else {
+            return fail(.activitiesUnavailable)
+        }
         
         guard activities.contains(where: {
             $0.id == id
@@ -218,6 +249,10 @@ final class PlannerStore {
         
         lastError = nil
         
+        guard loadingError == nil else {
+            return fail(.activitiesUnavailable)
+        }
+        
         guard activity.isValid else {
             return fail(.invalidActivity)
         }
@@ -227,6 +262,12 @@ final class PlannerStore {
         ) else {
             return fail(.activityNotFound)
         }
+        
+        guard isWithinLoadedScope(activity) else {
+            
+            return fail(.outsideLoadedDay)
+        }
+        
         
         guard conflictingActivity(
             start: activity.startTime,

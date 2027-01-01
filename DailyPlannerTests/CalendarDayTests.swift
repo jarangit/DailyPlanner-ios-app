@@ -29,7 +29,7 @@ struct CalendarDayTests {
 
         let day = CalendarDay(
             containing: date,
-            calender: calendar
+            calendar: calendar
         )
 
         #expect(

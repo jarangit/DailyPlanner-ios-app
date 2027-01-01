@@ -1,32 +1,39 @@
 import Foundation
 
-enum PlannerStoreError: LocalizedError {
-    
+enum PlannerStoreError: LocalizedError, Equatable {
+
     case invalidActivity
     case duplicateActivity
-    case activityNotFound
     case overlappingActivity
+    case activityNotFound
     case persistenceFailure
-    
+    case outsideLoadedDay
+    case activitiesUnavailable
+
     var errorDescription: String? {
-        
+
         switch self {
-            
+
         case .invalidActivity:
-            return "Check your activity details."
-            
+            return "Please check the activity details."
+
         case .duplicateActivity:
             return "This activity already exists."
-            
-        case .activityNotFound:
-            return "This activity is no longer available."
-            
+
         case .overlappingActivity:
             return "This time overlaps with another activity."
-            
+
+        case .activityNotFound:
+            return "This activity could not be found."
+
         case .persistenceFailure:
             return "Your changes couldn't be saved. Please try again."
+
+        case .outsideLoadedDay:
+            return "This activity is outside the currently loaded day."
+
+        case .activitiesUnavailable:
+            return "Your activities couldn't be loaded. Please try again."
         }
     }
-    
 }

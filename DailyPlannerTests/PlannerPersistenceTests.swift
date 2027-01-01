@@ -370,4 +370,61 @@ struct PlannerPersistenceTests {
 
         #expect(persistence.fetchCount == 2)
     }
+    
+    @Test
+    func rejectsUpdateOutsideLoadedDay() throws {
+
+        let container = try PersistenceController
+            .makeContainer(inMemory: true)
+
+        let persistence = ActivityPersistence(
+            container: container
+        )
+
+        let day = CalendarDay(
+            containing: Date()
+        )
+
+        let store = try PlannerStore(
+            persistence: persistence,
+            date: day.start
+        )
+
+        var original = makeActivity()
+
+        original.startTime =
+            day.start.addingTimeInterval(36000)
+
+        original.endTime =
+            original.startTime.addingTimeInterval(3600)
+
+        #expect(store.addActivity(original))
+
+        var updated = original
+
+        updated.startTime =
+            day.end.addingTimeInterval(36000)
+
+        updated.endTime =
+            updated.startTime.addingTimeInterval(3600)
+
+        #expect(!store.updateActivity(updated))
+
+        #expect(store.lastError == .outsideLoadedDay)
+
+        #expect(
+            store.activities.first?.startTime
+                == original.startTime
+        )
+
+        let saved = try persistence.fetch(
+            id: original.id
+        )
+
+        #expect(
+            saved?.startTime == original.startTime
+        )
+    }
+    
+    
 }
