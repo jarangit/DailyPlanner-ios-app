@@ -55,11 +55,8 @@ struct SchemaMigrationTests {
             url: url
         )
 
-        let container = try ModelContainer(
-            for: schema,
-            migrationPlan: PlannerMigrationPlan.self,
-            configurations: [configuration]
-        )
+        let container = try PersistenceController
+            .makeContainer(storeURL: url)
 
         let context = ModelContext(container)
 

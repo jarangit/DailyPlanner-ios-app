@@ -33,15 +33,23 @@ final class ActivityPersistence: ActivityPersisting {
     
     
     private let context: ModelContext
+    private let saveContext:
+    @MainActor (ModelContext) throws -> Void
     
-    init(container: ModelContainer){
+    init(
+        container: ModelContainer,
+        saveContext: @escaping
+        @MainActor (ModelContext) throws -> Void = {
+            try $0.save()
+        }
+    ) {
         
         let context = ModelContext(container)
         
         context.autosaveEnabled = false
         
         self.context = context
-        
+        self.saveContext = saveContext
     }
     
     func fetchAll() throws -> [Activity] {
@@ -137,21 +145,19 @@ final class ActivityPersistence: ActivityPersisting {
     }
     
     private func saveChanges() throws {
-        
+
         guard context.hasChanges else {
             return
         }
-        
+
         do {
-            
-            try context.save()
-            
+
+            try saveContext(context)
+
         } catch {
-            
+
             context.rollback()
-            
+
             throw error
-            
         }
-    }
-}
+    }}
