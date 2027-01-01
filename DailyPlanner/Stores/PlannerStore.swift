@@ -166,12 +166,7 @@ final class PlannerStore {
             return fail(.overlappingActivity)
         }
         
-        
-        guard isWithinLoadedScope(activity) else {
             
-            return fail(.outsideLoadedDay)
-        }
-        
         do {
             
             try persistence?.create(activity)

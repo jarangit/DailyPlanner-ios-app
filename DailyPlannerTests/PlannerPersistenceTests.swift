@@ -244,10 +244,10 @@ struct PlannerPersistenceTests {
             container: container
         )
 
-        let day = CalendarDay(
-            containing: Date()
+        let day = try #require(
+            CalendarDay(containing: Date())
         )
-
+        
         var today = makeActivity(title: "Today")
 
         today.startTime = day.start.addingTimeInterval(36000)
@@ -289,8 +289,8 @@ struct PlannerPersistenceTests {
             container: container
         )
 
-        let day = CalendarDay(
-            containing: Date()
+        let day = try #require(
+            CalendarDay(containing: Date())
         )
 
         let store = try PlannerStore(
@@ -343,8 +343,8 @@ struct PlannerPersistenceTests {
 
         let persistence = CountingPersistence()
 
-        let day = CalendarDay(
-            containing: Date()
+        let day = try #require(
+            CalendarDay(containing: Date())
         )
 
         let store = try PlannerStore(
@@ -381,8 +381,8 @@ struct PlannerPersistenceTests {
             container: container
         )
 
-        let day = CalendarDay(
-            containing: Date()
+        let day = try #require(
+            CalendarDay(containing: Date())
         )
 
         let store = try PlannerStore(

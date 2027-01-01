@@ -55,7 +55,7 @@ struct ContentView: View {
                     )
                 }
             }
-            .task(id: day!.start) {
+            .task(id: day?.start) {
 
                 store.ensureActivitiesLoaded(
                     for: context.date

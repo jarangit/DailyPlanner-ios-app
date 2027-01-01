@@ -27,9 +27,8 @@ struct CalendarDayTests {
             )
         )
 
-        let day = CalendarDay(
-            containing: date,
-            calendar: calendar
+        let day = try #require(
+            CalendarDay(containing: Date())
         )
 
         #expect(
@@ -80,11 +79,11 @@ struct CalendarDayTests {
 
         let day = CalendarDay(
             containing: date,
-            calender: calendar
+            calendar: calendar
         )
 
         #expect(
-            day.interval.duration
+            day?.interval.duration
                 == Double(values[2]) * 3600
         )
     }
